@@ -21,7 +21,7 @@
       badProject: "Could not parse project.json: {error}",
       // Scratch project fetch
       fetchingMeta: "Looking up project #{id}…",
-      fetchingProject: "Downloading project.json…",
+      fetchingProject: "Downloading .sb3…",
       fetchingAssets: "Downloading SVG assets ({done}/{total})…",
       fetchInvalidId: "Enter a Scratch project ID (digits) or a project URL.",
       fetchNoToken: "Scratch did not return a project token. The project may be unshared.",
@@ -131,7 +131,7 @@
       badProject: "project.json を解析できませんでした: {error}",
       // Scratch プロジェクトの取得
       fetchingMeta: "プロジェクト #{id} を照会しています…",
-      fetchingProject: "project.json をダウンロードしています…",
+      fetchingProject: ".sb3 をダウンロードしています…",
       fetchingAssets: "SVG アセットをダウンロードしています（{done}/{total}）…",
       fetchInvalidId: "Scratch のプロジェクト ID（数字）またはプロジェクト URL を入力してください。",
       fetchNoToken: "Scratch からプロジェクトトークンが返りませんでした。非公開プロジェクトの可能性があります。",
@@ -240,7 +240,7 @@
     removeNoops: "Remove no-ops",
     inlineSingleCall: "Inline single calls",
     foldConstants: "Fold constants",
- aggressiveFoldConstants: "Approximate algebraic folding",
+    aggressiveFoldConstants: "Approximate algebraic folding",
     loopDuplicates: "Loop duplicates",
     propagateConstants: "Propagate constants",
     reuseReporters: "Reuse reporters",
@@ -282,7 +282,7 @@
     removeNoops: "何もしないブロックを削除",
     inlineSingleCall: "1回だけの定義を展開",
     foldConstants: "定数式を計算",
- aggressiveFoldConstants: "近似値での畳み込み",
+    aggressiveFoldConstants: "近似値での畳み込み",
     loopDuplicates: "繰り返しをループ化",
     propagateConstants: "定数変数を値に置換",
     reuseReporters: "同じレポーター値を再利用",
@@ -314,7 +314,7 @@
   function esc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      .replace(/\"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function fmt(template, values) {
     return String(template).replace(/\{(\w+)\}/g, function (_, key) {
@@ -332,13 +332,13 @@
     return Math.round(n) + " B";
   }
   function fileName(path) {
-    return String(path || "").split(/[\\/]/).pop() || "";
+    return String(path || "").split(/[\\\/]/).pop() || "";
   }
   function entryStem(name) {
     return fileName(name).replace(/\.[^.]+$/, "");
   }
   function baseName(path) {
-    return String(path || "project.sb3").split(/[\\/]/).pop() || "project.sb3";
+    return String(path || "project.sb3").split(/[\\\/]/).pop() || "project.sb3";
   }
   function utcText(value) {
     var date = new Date(value);
@@ -374,7 +374,7 @@
     }
     var base = wanted.split("/").pop();
     for (var j = 0; j < entries.length; j++) {
-      if (String(entries[j].name || "").toLowerCase().split("/").pop() === base) return entries[j];
+      if (fileName(entries[j].name).toLowerCase() === base) return entries[j];
     }
     return null;
   }
@@ -846,6 +846,8 @@
     }
     setPhase(L.scanning);
     var entries = [];
+
+    var isZipResponse = !!(zip && zip.files);
     Object.keys(zip.files).forEach(function (name) {
       var entry = zip.files[name];
       if (entry.dir || /(^|\/)project\.json$/i.test(name)) return;
@@ -872,8 +874,7 @@
     "https://trampoline.turbowarp.xyz/api/projects/"
   ];
   var SCRATCH_PROJECT = "https://projects.scratch.mit.edu/";
-  var SCRATCH_ASSET = "https://assets.scratch.mit.edu/internalapi/asset/";
-  var FETCH_TIMEOUT = 20000;
+  var FETCH_TIMEOUT = 60000;
   var ASSET_CONCURRENCY = 6;
 
   function parseProjectId(value) {
@@ -920,22 +921,6 @@
     throw lastError || new Error(fmt(L.fetchNotFound, { id: id }));
   }
 
-  function remoteEntries(project) {
-    var found = new Map();
-    var targets = Array.isArray(project.targets) ? project.targets : [];
-    targets.forEach(function (target) {
-      if (!target || !Array.isArray(target.costumes)) return;
-      target.costumes.forEach(function (costume) {
-        if (!costume || String(costume.dataFormat || "").toLowerCase() !== "svg") return;
-        var name = entryNameForCostume(costume);
-        if (name && !found.has(name.toLowerCase())) {
-          found.set(name.toLowerCase(), { name: name, remote: true });
-        }
-      });
-    });
-    return Array.from(found.values());
-  }
-
   async function analyzeProjectId(value) {
     var id = parseProjectId(value);
     if (!id) throw new Error(L.fetchInvalidId);
@@ -957,12 +942,26 @@
     $("fileSize").textContent = "#" + id;
 
     setPhase(fmt(L.fetchingProject, { id: id }));
-    var projectText = await request(
-      SCRATCH_PROJECT + encodeURIComponent(id) + "?token=" + encodeURIComponent(meta.project_token),
-      L.projectResource,
-      "text"
-    );
-    if (!projectText) throw new Error(L.fetchEmptyProject);
+    // Download the project data from Scratch (may be full .sb3 ZIP or just project.json)
+    var projectUrl = SCRATCH_PROJECT + encodeURIComponent(id) + "?token=" + encodeURIComponent(meta.project_token);
+    var buffer = await request(projectUrl, L.projectResource, "arrayBuffer");
+    if (!buffer || !buffer.byteLength) throw new Error(L.fetchEmptyProject);
+
+    var projectText;
+    // Check if response is a ZIP file (starts with "PK" signature)
+    var firstBytes = new Uint8Array(buffer.slice(0, 2));
+    if (firstBytes[0] === 0x50 && firstBytes[1] === 0x4b) {
+      // Full .sb3 ZIP file - extract project.json
+      var zip = await JSZip.loadAsync(buffer);
+      var projectName = Object.keys(zip.files).find(function (name) {
+        return /(^|\/)project\.json$/i.test(name) && !zip.files[name].dir;
+      });
+      if (!projectName) throw new Error(L.noProject);
+      projectText = await zip.file(projectName).async("text");
+    } else {
+      // Direct project.json response - decode as text
+      projectText = new TextDecoder("utf-8").decode(buffer);
+    }
     var project;
     try {
       project = JSON.parse(projectText);
@@ -973,19 +972,41 @@
       throw new Error(fmt(L.badProject, { error: L.missingTargets }));
     }
 
-    var entries = remoteEntries(project);
-    var done = 0;
-    setPhase(fmt(L.fetchingAssets, { done: 0, total: entries.length }));
-    var scan = scanProject(project, entries, async function (entry) {
-      var buffer = await request(
-        SCRATCH_ASSET + encodeURIComponent(entry.name) + "/get/",
-        L.assetResource
-      );
-      done += 1;
-      setPhase(fmt(L.fetchingAssets, { done: done, total: entries.length }));
-      return new Uint8Array(buffer);
+    // Collect all SVG entries from the ZIP (only available for full .sb3 ZIP responses)
+    var entries = [];
+    var isZipResponse = !!(zip && zip.files);
+    if (zip && zip.files) {
+      Object.keys(zip.files).forEach(function (name) {
+        var entry = zip.files[name];
+        if (entry.dir || /(^|\/)project\.json$/i.test(name)) return;
+        if (/\.svg$/i.test(name)) entries.push({ name: name, zipEntry: entry });
+      });
+    }
+
+    if (!isZipResponse) {
+      // For direct project.json responses, we don't have SVG assets to scan.
+      // Show a result indicating this limitation.
+      var projectJsonSize = new TextEncoder().encode(projectText).length;
+      render({
+        file: "scratch-" + id + ".sb3",
+        fileSize: buffer.byteLength,
+        projectJsonSize: projectJsonSize,
+        svgCostumes: 0,
+        rows: [],
+        records: [],
+        uniquePayloads: [],
+        note: "Project data was received as project.json only (no SVG assets). Watermark check requires full .sb3 with SVG costumes.",
+        source: fmt(L.remoteSource, { id: id }),
+        downloaded: "JSON only",
+      });
+      return;
+    }
+    setPhase(L.scanning);
+    var scan = scanProject(project, entries, function (entry) {
+      return entry.zipEntry.async("uint8array");
     });
     await new Promise(function (resolve) { scan.load(resolve); });
+
     var failed = scan.rows.filter(function (row) { return row.error; });
     if (failed.length) {
       throw new Error(failed[0].error || fmt(L.fetchAssetMissing, {
@@ -995,7 +1016,7 @@
     var projectJsonSize = new TextEncoder().encode(projectText).length;
     render({
       file: "scratch-" + id + ".sb3",
-      fileSize: projectJsonSize + scan.assetBytes,
+      fileSize: buffer.byteLength,
       projectJsonSize: projectJsonSize,
       svgCostumes: scan.svgCostumes,
       rows: scan.rows,
