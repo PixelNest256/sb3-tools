@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SB3 Compressor — make a Scratch project smaller</title>
 <meta name="description" content="Shrink a Scratch or TurboWarp .sb3 project in your browser. Removes unused data and repeated code without changing how the project behaves. Nothing is uploaded.">
-<meta name="theme-color" content="#e7e8e1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171a16'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23e7e8e1'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23565a4e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23f4f4f2'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23555551'/%3E%3C/svg%3E">
 <script>
 /* Apply the saved theme before the stylesheet paints. */
 (function () {
@@ -17,55 +17,52 @@
     : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", dark ? "#15180f" : "#e7e8e1");
+  if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 <script data-goatcounter="https://pixelnest256.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the compressor</a>
 
-<div class="sheet">
-  <header class="masthead">
-    <div class="brand">
-      <a class="brand-home" href="../" aria-label="SB3 Compressor — home">
+
+<header class="topbar">
+  <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="sidebar" aria-label="Open tools menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+  <a class="brand-home topbar-brand" href="../" aria-label="SB3 Compressor — home">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="brand-name">SB3 Compressor</span>
       </a>
-      <span class="brand-sub">browser file utility</span>
-    </div>
-    <div class="masthead-links">
-      <details class="tool-menu">
-        <summary aria-label="Tools">
-          <span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        </summary>
-        <nav class="tool-menu-panel" aria-label="Tools">
-          <a href="../">Home</a>
-          <a href="../sb3/" aria-current="page">project.json Compressor</a>
-          <a href="../media/">SB3 Media Compressor</a>
-          <a href="../full/">SB3 Full Compressor</a>
-          <a href="../analyzer/">SB3 Analyzer</a>
-          <a href="../repair/">SB3 Repair</a>
-          <a href="../watermark/">SB3 Watermark Checker</a>
-        </nav>
-      </details>
-      <a class="lang-link" href="ja/" hreflang="ja" lang="ja">日本語</a>
-      <div class="theme-switch" role="group" aria-label="Color theme">
+  <div class="topbar-actions">
+    <a class="lang-link" href="ja/" hreflang="ja" lang="ja">日本語</a>
+    <div class="theme-switch" role="group" aria-label="Color theme">
         <button type="button" data-theme-set="light">Light</button>
         <button type="button" data-theme-set="dark">Dark</button>
       </div>
-      <a class="source-link" href="https://github.com/PixelNest256/sb3-tools" rel="noopener">Source&nbsp;↗</a>
-    </div>
-  </header>
+    <a class="source-link" href="https://github.com/PixelNest256/sb3-tools" rel="noopener">Source&nbsp;↗</a>
+  </div>
+</header>
+<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  
+  <nav class="side-nav" aria-label="Tools">
+      <a class="side-link" href="../"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>Home</a>
+      <a class="side-link" href="../sb3/" aria-current="page"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="m9.5 12-2.5 2.5 2.5 2.5"/><path d="m14.5 12 2.5 2.5-2.5 2.5"/></svg></span>project.json Compressor</a>
+      <a class="side-link" href="../media/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>SB3 Media Compressor</a>
+      <a class="side-link" href="../full/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span>SB3 Full Compressor</a>
+      <a class="side-link" href="../analyzer/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-6"/><path d="M12 20V5"/><path d="M17 20v-9"/></svg></span>SB3 Analyzer</a>
+      <a class="side-link" href="../repair/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>SB3 Repair</a>
+      <a class="side-link" href="../watermark/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.8 4.2 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.2-6.8 6-11z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></span>SB3 Watermark Checker</a>
+  </nav>
+  
+</aside>
+<div class="sheet">
+  
 
   <main id="main" class="layout">
     <div class="main-col">
       <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">For Scratch and TurboWarp project files</p>
         <h1 id="page-title">Smaller .sb3.<br>Same project.</h1>
         <p class="lead">
           Removes unused data, shortens IDs, and shares repeated code inside
@@ -183,7 +180,6 @@
       <section class="readout" aria-labelledby="readout-title">
         <div class="readout-head">
           <h2 id="readout-title">Compression readout</h2>
-          <span class="stamp" aria-hidden="true">Local<br>only</span>
         </div>
 
         <div class="size-pair">
@@ -265,9 +261,10 @@
       <span>MIT License</span>
     </p>
   </footer>
-</div>
+</div></div>
 
 <script src="../menu.js"></script>
 <script src="app.js"></script>
+<script src="../sidebar.js"></script>
 </body>
 </html>

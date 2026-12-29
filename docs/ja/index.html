@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SB3 Tools — Scratch プロジェクト向けブラウザツール</title>
 <meta name="description" content="Scratch / TurboWarp の .sb3 向けブラウザツール。project.json 圧縮、メディア圧縮、統合圧縮、アナライザー、検証・修復、透かしチェッカーの6つ。アップロードはありません。">
-<meta name="theme-color" content="#e7e8e1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171a16'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23e7e8e1'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23565a4e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23f4f4f2'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23555551'/%3E%3C/svg%3E">
 <script>
 (function () {
   var saved = null;
@@ -16,173 +16,80 @@
     : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", dark ? "#15180f" : "#e7e8e1");
+  if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="../home.css">
 <script data-goatcounter="https://pixelnest256.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<div class="sheet">
-  <header class="masthead">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="brand-name">SB3 Tools</span>
-      <span class="brand-sub">ブラウザ内ツール</span>
-    </div>
-    <div class="masthead-links">
-      <a class="lang-link" href="../" hreflang="en" lang="en">English</a>
-      <div class="theme-switch" role="group" aria-label="配色">
+
+<header class="topbar">
+  <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="sidebar" aria-label="メニューを開く"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+  <a class="brand-home topbar-brand" href="../" aria-label="SB3 Tools — ホーム"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SB3 Tools</span></a>
+  <div class="topbar-actions">
+    <a class="lang-link" href="../" hreflang="en" lang="en">English</a>
+    <div class="theme-switch" role="group" aria-label="配色">
         <button type="button" data-theme-set="light">ライト</button>
         <button type="button" data-theme-set="dark">ダーク</button>
       </div>
-    </div>
-  </header>
+  </div>
+</header>
+<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  
+  <nav class="side-nav" aria-label="メニュー">
+      <a class="side-link" href="../" aria-current="page"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>ホーム</a>
+      <a class="side-link" href="../sb3/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="m9.5 12-2.5 2.5 2.5 2.5"/><path d="m14.5 12 2.5 2.5-2.5 2.5"/></svg></span>project.json Compressor</a>
+      <a class="side-link" href="../media/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>SB3 Media Compressor</a>
+      <a class="side-link" href="../full/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span>SB3 Full Compressor</a>
+      <a class="side-link" href="../analyzer/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-6"/><path d="M12 20V5"/><path d="M17 20v-9"/></svg></span>SB3 Analyzer</a>
+      <a class="side-link" href="../repair/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>SB3 Repair</a>
+      <a class="side-link" href="../watermark/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.8 4.2 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.2-6.8 6-11z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></span>SB3 Watermark Checker</a>
+    </nav>
+  
+</aside>
+<div class="sheet">
+  
 
   <main>
-    <section class="intro">
-      <p class="eyebrow">Scratch / TurboWarp のプロジェクトファイル向け</p>
-      <h1>圧縮するも、<br>中身を見るも、直すも。</h1>
-      <p class="lead">
-        <code>.sb3</code> 向けの6つのツールです。3つは圧縮（
-        <code>project.json</code> の論理／コスチュームと音／その両方を一度に）、
-        1つは容量とブロックの内訳を表示し、1つは壊れたファイルを検証・修復し、
-        1つは圧縮ツールが入れた透かしを読み取ります。
-        すべてブラウザ内で完結し、アップロードもインストールも要りません。
-      </p>
+
+            <section class="intro">
+      <div class="intro-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1>SB3 Tools</h1></div>
+      <p class="lead">.sb3 向けの6つのツールです。圧縮、解析、修復、透かし確認ができ、すべてブラウザ内で完結します。アップロードは不要です。</p>
     </section>
 
     <div class="cards">
       <section class="card card-feature" aria-labelledby="card-full">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">A-Z</span>
-          <h2 id="card-full">SB3 Full Compressor</h2>
-        </div>
-        <p class="card-sub">プロジェクト＋メディア · 1回で</p>
-        <p class="body">
-          同じファイルに両方を実行します。まずコスチュームと音を圧縮し、続いて
-          <code>project.json</code> を小さくし、最後に1回だけ梱包し直します。
-          まるごと小さくする最短ルートです。
-        </p>
-        <dl class="spec">
-          <div><dt>読み込み</dt><dd>.sb3</dd></div>
-          <div><dt>書き出し</dt><dd>*_full.sb3</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="../full/ja/">ツールを開く</a>
-          <a class="btn-quiet" href="../full/">English</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><h2 id="card-full">SB3 Full Compressor</h2></div>
+        <p class="body">プロジェクトデータとメディアを一度に圧縮します。</p>
+        <div class="actions"><a class="btn-arrow" href="../full/ja/" aria-label="SB3 Full Compressor を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
-
       <section class="card" aria-labelledby="card-sb3">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">.sb3</span>
-          <h2 id="card-sb3">project.json Compressor</h2>
-        </div>
-        <p class="card-sub">プロジェクトデータ · 動作はそのまま</p>
-        <p class="body">
-          ID を短縮し、未使用の変数や到達しないコードを削り、繰り返すブロックを
-          共有してから <code>project.json</code> を最小化します。SVG コスチュームには
-          小さな透かしが入り、それ以外のメディアはそのままコピーされます。
-        </p>
-        <dl class="spec">
-          <div><dt>読み込み</dt><dd>.sb3 / project.json</dd></div>
-          <div><dt>書き出し</dt><dd>*_compressed.sb3</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="../sb3/ja/">ツールを開く</a>
-          <a class="btn-quiet" href="../sb3/">English</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="m9.5 12-2.5 2.5 2.5 2.5"/><path d="m14.5 12 2.5 2.5-2.5 2.5"/></svg></span><h2 id="card-sb3">project.json Compressor</h2></div>
+        <p class="body">project.json だけを小さくします。メディアはそのままです。</p>
+        <div class="actions"><a class="btn-arrow" href="../sb3/ja/" aria-label="project.json Compressor を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
-
       <section class="card card-wide" aria-labelledby="card-media">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">AV</span>
-          <h2 id="card-media">SB3 Media Compressor</h2>
-        </div>
-        <p class="card-sub">コスチューム＆サウンド · 不可逆</p>
-        <p class="body">
-          PNG をパレットに減色し、JPEG を再エンコードし、SVG を整理またはラスタライズし、
-          WAV を再サンプリングし、MP3 のタグを除去します。形式が変わるのは変換した方が
-          軽い場合だけで、そのときは <code>project.json</code> の該当する項目も更新されます。
-        </p>
-        <dl class="spec">
-          <div><dt>読み込み</dt><dd>.sb3</dd></div>
-          <div><dt>書き出し</dt><dd>*_media.sb3</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="../media/ja/">ツールを開く</a>
-          <a class="btn-quiet" href="../media/">English</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><h2 id="card-media">SB3 Media Compressor</h2></div>
+        <p class="body">コスチュームと音声だけを小さくします。</p>
+        <div class="actions"><a class="btn-arrow" href="../media/ja/" aria-label="SB3 Media Compressor を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
-
       <section class="card card-wide" aria-labelledby="card-analyzer">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">123</span>
-          <h2 id="card-analyzer">SB3 Analyzer</h2>
-        </div>
-        <p class="card-sub">解析 · 容量とブロック</p>
-        <p class="body">
-          容量の行き先を表示します。<code>project.json</code> のサイズ、
-          スプライトごとのメディア容量とアセット数、スプライトごとのブロック数、
-          そして Scratch の上限に対する警告。
-        </p>
-        <dl class="spec">
-          <div><dt>読み込み</dt><dd>.sb3</dd></div>
-          <div><dt>書き出し</dt><dd>なし</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="../analyzer/ja/">ツールを開く</a>
-          <a class="btn-quiet" href="../analyzer/">English</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-6"/><path d="M12 20V5"/><path d="M17 20v-9"/></svg></span><h2 id="card-analyzer">SB3 Analyzer</h2></div>
+        <p class="body">容量とブロック数の内訳を表示します。</p>
+        <div class="actions"><a class="btn-arrow" href="../analyzer/ja/" aria-label="SB3 Analyzer を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
-
       <section class="card card-wide" aria-labelledby="card-repair">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">FIX</span>
-          <h2 id="card-repair">SB3 Repair</h2>
-        </div>
-        <p class="card-sub">検証 · 復元 · 修復</p>
-        <p class="body">
-          壊れた <code>.sb3</code> を読み込み、Scratch のプロジェクト構造に照らして
-          検証します。壊れた ZIP の復元、<code>project.json</code> の復旧、
-          ブロック参照・変数・メディア・モニターの修復を行い、読み込める
-          <code>.sb3</code> を書き出します。
-        </p>
-        <dl class="spec">
-          <div><dt>読み込み</dt><dd>.sb3 / project.json</dd></div>
-          <div><dt>書き出し</dt><dd>*_repaired.sb3</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="../repair/ja/">ツールを開く</a>
-          <a class="btn-quiet" href="../repair/">English</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><h2 id="card-repair">SB3 Repair</h2></div>
+        <p class="body">壊れた .sb3 を検査し、可能な範囲で修復します。</p>
+        <div class="actions"><a class="btn-arrow" href="../repair/ja/" aria-label="SB3 Repair を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
-
       <section class="card card-wide" aria-labelledby="card-watermark">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">WM</span>
-          <h2 id="card-watermark">SB3 Watermark Checker</h2>
-        </div>
-        <p class="card-sub">圧縮の記録 · 透かしを読む</p>
-        <p class="body">
-          ローカルの <code>.sb3</code> か、公開 Scratch プロジェクト ID から、
-          すべての SVG コスチュームの SB3 Tools 透かしを読み取ります。
-          圧縮日時（UTC）、圧縮前のプロジェクト名、ツールのバージョン、
-          使用したオプションが分かります。プロジェクトは変更せず、
-          透かしの欠落・不正・混在を報告します。
-        </p>
-        <dl class="spec">
-          <div><dt>読み込み</dt><dd>.sb3 / Scratch ID</dd></div>
-          <div><dt>書き出し</dt><dd>JSON レポート</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="../watermark/ja/">ツールを開く</a>
-          <a class="btn-quiet" href="../watermark/">English</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.8 4.2 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.2-6.8 6-11z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></span><h2 id="card-watermark">SB3 Watermark Checker</h2></div>
+        <p class="body">SVGコスチュームからSB3 Toolsの透かしを読み取ります。</p>
+        <div class="actions"><a class="btn-arrow" href="../watermark/ja/" aria-label="SB3 Watermark Checker を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
     </div>
   </main>
@@ -197,7 +104,7 @@
       <span>MIT ライセンス</span>
     </p>
   </footer>
-</div>
+</div></div>
 
 <script>
 (function () {
@@ -210,7 +117,7 @@
     var dark = theme === "dark";
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#15180f" : "#e7e8e1");
+    if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
     buttons.forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-set") === (dark ? "dark" : "light")));
     });
@@ -222,5 +129,6 @@
   apply(current(), false);
 })();
 </script>
+<script src="../sidebar.js"></script>
 </body>
 </html>

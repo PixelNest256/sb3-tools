@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SB3 Tools — browser utilities for Scratch projects</title>
 <meta name="description" content="Six browser tools for Scratch and TurboWarp .sb3 files: a project.json compressor, a costume/sound media compressor, a combined compressor, an analyzer, a validator/repair tool, and a watermark checker. Nothing is uploaded.">
-<meta name="theme-color" content="#e7e8e1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171a16'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23e7e8e1'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23565a4e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23f4f4f2'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23555551'/%3E%3C/svg%3E">
 <script>
 (function () {
   var saved = null;
@@ -16,175 +16,80 @@
     : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", dark ? "#15180f" : "#e7e8e1");
+  if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="home.css">
 <script data-goatcounter="https://pixelnest256.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<div class="sheet">
-  <header class="masthead">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="brand-name">SB3 Tools</span>
-      <span class="brand-sub">browser utilities</span>
-    </div>
-    <div class="masthead-links">
-      <a class="lang-link" href="ja/" hreflang="ja" lang="ja">日本語</a>
-      <div class="theme-switch" role="group" aria-label="Color theme">
+
+<header class="topbar">
+  <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="sidebar" aria-label="Open tools menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+  <a class="brand-home topbar-brand" href="./" aria-label="SB3 Tools — home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SB3 Tools</span></a>
+  <div class="topbar-actions">
+    <a class="lang-link" href="ja/" hreflang="ja" lang="ja">日本語</a>
+    <div class="theme-switch" role="group" aria-label="Color theme">
         <button type="button" data-theme-set="light">Light</button>
         <button type="button" data-theme-set="dark">Dark</button>
       </div>
-    </div>
-  </header>
+  </div>
+</header>
+<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  
+  <nav class="side-nav" aria-label="Tools">
+      <a class="side-link" href="./" aria-current="page"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>Home</a>
+      <a class="side-link" href="sb3/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="m9.5 12-2.5 2.5 2.5 2.5"/><path d="m14.5 12 2.5 2.5-2.5 2.5"/></svg></span>project.json Compressor</a>
+      <a class="side-link" href="media/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>SB3 Media Compressor</a>
+      <a class="side-link" href="full/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span>SB3 Full Compressor</a>
+      <a class="side-link" href="analyzer/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-6"/><path d="M12 20V5"/><path d="M17 20v-9"/></svg></span>SB3 Analyzer</a>
+      <a class="side-link" href="repair/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>SB3 Repair</a>
+      <a class="side-link" href="watermark/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.8 4.2 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.2-6.8 6-11z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></span>SB3 Watermark Checker</a>
+    </nav>
+  
+</aside>
+<div class="sheet">
+  
 
   <main>
-    <section class="intro">
-      <p class="eyebrow">Browser tools for Scratch and TurboWarp files</p>
-      <h1>Compress them, inspect them,<br>or put them back together.</h1>
-      <p class="lead">
-        Six tools for <code>.sb3</code> files. Three compress — the
-        <code>project.json</code> logic, the costumes and sounds, or both at
-        once — one reports where the bytes and blocks go, one validates and
-        repairs a damaged file, and one reads the watermark the compressors add. All run entirely in your browser — no upload, no
-        install.
-      </p>
+
+            <section class="intro">
+      <div class="intro-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1>SB3 Tools</h1></div>
+      <p class="lead">Six tools for .sb3 files — compress, inspect, repair, and check watermarks. Everything runs in your browser; nothing is uploaded.</p>
     </section>
 
     <div class="cards">
       <section class="card card-feature" aria-labelledby="card-full">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">A-Z</span>
-          <h2 id="card-full">SB3 Full Compressor</h2>
-        </div>
-        <p class="card-sub">Project + media · one pass</p>
-        <p class="body">
-          Runs both passes on the same file: it compresses the costumes and
-          sounds, then shrinks <code>project.json</code>, and repacks the zip
-          once. The fastest way to shrink a project end to end.
-        </p>
-        <dl class="spec">
-          <div><dt>Reads</dt><dd>.sb3</dd></div>
-          <div><dt>Writes</dt><dd>*_full.sb3</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="full/">Open the tool</a>
-          <a class="btn-quiet" href="full/ja/">日本語</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><h2 id="card-full">SB3 Full Compressor</h2></div>
+        <p class="body">Project data and media, compressed in one pass.</p>
+        <div class="actions"><a class="btn-arrow" href="full/" aria-label="Open SB3 Full Compressor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
-
       <section class="card" aria-labelledby="card-sb3">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">.sb3</span>
-          <h2 id="card-sb3">project.json Compressor</h2>
-        </div>
-        <p class="card-sub">Project data · behavior-preserving</p>
-        <p class="body">
-          Renames IDs, drops unused variables and unreachable code, and shares
-          repeated blocks, then minifies <code>project.json</code> and repacks
-          the zip. SVG costumes receive a small watermark; other media is
-          copied through unchanged.
-        </p>
-        <dl class="spec">
-          <div><dt>Reads</dt><dd>.sb3 / project.json</dd></div>
-          <div><dt>Writes</dt><dd>*_compressed.sb3</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="sb3/">Open the tool</a>
-          <a class="btn-quiet" href="sb3/ja/">日本語</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="m9.5 12-2.5 2.5 2.5 2.5"/><path d="m14.5 12 2.5 2.5-2.5 2.5"/></svg></span><h2 id="card-sb3">project.json Compressor</h2></div>
+        <p class="body">Shrinks project.json only. Media is copied unchanged.</p>
+        <div class="actions"><a class="btn-arrow" href="sb3/" aria-label="Open project.json Compressor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
-
       <section class="card card-wide" aria-labelledby="card-media">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">AV</span>
-          <h2 id="card-media">SB3 Media Compressor</h2>
-        </div>
-        <p class="card-sub">Costumes &amp; sounds · lossy</p>
-        <p class="body">
-          Reduces PNG costumes to a palette, re-encodes JPEGs, trims or
-          rasterises SVG art, resamples WAV sounds, and strips MP3 tags. A
-          format only changes when the conversion is smaller, and then just
-          that asset's entry in <code>project.json</code> changes.
-        </p>
-        <dl class="spec">
-          <div><dt>Reads</dt><dd>.sb3</dd></div>
-          <div><dt>Writes</dt><dd>*_media.sb3</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="media/">Open the tool</a>
-          <a class="btn-quiet" href="media/ja/">日本語</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><h2 id="card-media">SB3 Media Compressor</h2></div>
+        <p class="body">Shrinks costumes and sounds inside the project.</p>
+        <div class="actions"><a class="btn-arrow" href="media/" aria-label="Open SB3 Media Compressor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
-
       <section class="card card-wide" aria-labelledby="card-analyzer">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">123</span>
-          <h2 id="card-analyzer">SB3 Analyzer</h2>
-        </div>
-        <p class="card-sub">Inspect · bytes &amp; blocks</p>
-        <p class="body">
-          Reports where a project spends its bytes: the <code>project.json</code>
-          size, the media bytes and asset counts per sprite, and the block count
-          per sprite — with warnings against Scratch's upload limits.
-        </p>
-        <dl class="spec">
-          <div><dt>Reads</dt><dd>.sb3</dd></div>
-          <div><dt>Writes</dt><dd>nothing</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="analyzer/">Open the tool</a>
-          <a class="btn-quiet" href="analyzer/ja/">日本語</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-6"/><path d="M12 20V5"/><path d="M17 20v-9"/></svg></span><h2 id="card-analyzer">SB3 Analyzer</h2></div>
+        <p class="body">Shows where a project spends its bytes and blocks.</p>
+        <div class="actions"><a class="btn-arrow" href="analyzer/" aria-label="Open SB3 Analyzer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
-
       <section class="card card-wide" aria-labelledby="card-repair">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">FIX</span>
-          <h2 id="card-repair">SB3 Repair</h2>
-        </div>
-        <p class="card-sub">Validate · recover · repair</p>
-        <p class="body">
-          Reads a damaged <code>.sb3</code> and checks it against the Scratch
-          project structure. It can salvage a broken ZIP, recover a damaged
-          <code>project.json</code>, repair dangling block links, missing stores,
-          media placeholders and stale monitors, then writes a loadable file.
-        </p>
-        <dl class="spec">
-          <div><dt>Reads</dt><dd>.sb3 / project.json</dd></div>
-          <div><dt>Writes</dt><dd>*_repaired.sb3</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="repair/">Open the tool</a>
-          <a class="btn-quiet" href="repair/ja/">日本語</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><h2 id="card-repair">SB3 Repair</h2></div>
+        <p class="body">Checks a damaged .sb3 and repairs what it can.</p>
+        <div class="actions"><a class="btn-arrow" href="repair/" aria-label="Open SB3 Repair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
-
       <section class="card card-wide" aria-labelledby="card-watermark">
-        <div class="card-head">
-          <span class="card-glyph" aria-hidden="true">WM</span>
-          <h2 id="card-watermark">SB3 Watermark Checker</h2>
-        </div>
-        <p class="card-sub">Provenance · read the mark</p>
-        <p class="body">
-          Reads the SB3 Tools watermark from every SVG costume, either from a
-          local <code>.sb3</code> or a public Scratch project ID: the UTC
-          compression time, original project name, tool version, and exact
-          option flags. It reports missing, invalid or mixed watermarks without
-          changing the project.
-        </p>
-        <dl class="spec">
-          <div><dt>Reads</dt><dd>.sb3 / Scratch ID</dd></div>
-          <div><dt>Writes</dt><dd>JSON report</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn" href="watermark/">Open the tool</a>
-          <a class="btn-quiet" href="watermark/ja/">日本語</a>
-        </div>
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.8 4.2 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.2-6.8 6-11z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></span><h2 id="card-watermark">SB3 Watermark Checker</h2></div>
+        <p class="body">Reads SB3 Tools watermarks from SVG costumes.</p>
+        <div class="actions"><a class="btn-arrow" href="watermark/" aria-label="Open SB3 Watermark Checker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
       </section>
     </div>
   </main>
@@ -199,7 +104,7 @@
       <span>MIT License</span>
     </p>
   </footer>
-</div>
+</div></div>
 
 <script>
 (function () {
@@ -212,7 +117,7 @@
     var dark = theme === "dark";
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#15180f" : "#e7e8e1");
+    if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
     buttons.forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-set") === (dark ? "dark" : "light")));
     });
@@ -224,5 +129,6 @@
   apply(current(), false);
 })();
 </script>
+<script src="sidebar.js"></script>
 </body>
 </html>
