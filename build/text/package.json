@@ -1,0 +1,17 @@
+{
+  "name": "sb3-text-vendor",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vendoring build for the SB3 Text Converter browser library (sb-edit / Leopard).",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "dependencies": {
+    "sb-edit": "git+https://github.com/leopard-js/sb-edit.git#956db13a45db7c3bb9e4c28307cdc3b40cd2074b",
+    "prettier": "2.8.8"
+  }
+}

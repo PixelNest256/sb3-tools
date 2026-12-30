@@ -7,7 +7,7 @@
   <a href="https://pixelnest256.github.io/sb3-tools/ja/"><img alt="Live demo" src="https://img.shields.io/badge/Live%20Demo-Open-e14b12?style=for-the-badge&logo=githubpages&logoColor=white"></a>
 </p>
 
-**Scratch / TurboWarp のプロジェクトをブラウザ上で扱うツール集です。** `.sb3` の圧縮、構造の分析、破損データの修復、SB3 Tools の透かし確認ができます。アプリのインストールや、ローカルファイルのサーバーへのアップロードは不要です。
+**Scratch / TurboWarp のプロジェクトをブラウザ上で扱うツール集です。** `.sb3` の圧縮、構造の分析、破損データの修復、SB3 Tools の透かし確認、LLM 向けの Markdown 変換ができます。アプリのインストールや、ローカルファイルのサーバーへのアップロードは不要です。
 
 [ウェブサイトを開く](https://pixelnest256.github.io/sb3-tools/ja/) · [English](README.md) · [MIT License](LICENSE)
 
@@ -23,6 +23,7 @@
 | **Analyzer** | プロジェクト JSON のサイズ、メディア、アセット、ブロック数を分析します。プロジェクトは変更しません。 | [開く](https://pixelnest256.github.io/sb3-tools/analyzer/ja/) |
 | **Repair** | 破損した SB3、JSON、ブロック参照、ストア、アセット情報などを検証し、可能な範囲で修復します。 | [開く](https://pixelnest256.github.io/sb3-tools/repair/ja/) |
 | **Watermark Checker** | ローカルまたは公開 Scratch プロジェクトの SVG コスチュームから透かし情報を読み取ります。 | [開く](https://pixelnest256.github.io/sb3-tools/watermark/ja/) |
+| **Text Converter** | ローカル `.sb3` または公開 Scratch プロジェクトを、LLM が読める1つの Markdown ドキュメント（Leopard の JavaScript＋アセット・変数一覧）に変換します。 | [開く](https://pixelnest256.github.io/sb3-tools/text/ja/) |
 
 各ツールには英語ページと日本語ページ（`/ja/`）があります。サイトは静的ファイルで構成されており、実行時のビルドは不要です。
 
@@ -89,9 +90,11 @@ docs/                   静的サイトとブラウザツール
 ├── analyzer/           Analyzer
 ├── repair/             Repair
 ├── watermark/          Watermark Checker
+├── text/               Text Converter（docs/text/vendor に sb-edit バンドル）
 └── watermark.js        共有の透かしエンコーダー／デコーダー
 build/
 ├── media/              コーデックのビルドスクリプトと依存関係
+├── text/               sb-edit（Leopard コンパイラ）のバンドルビルドスクリプト
 └── check/              回帰テスト・不変条件チェック
 README.md               英語ドキュメント
 README.ja.md            日本語ドキュメント
@@ -112,6 +115,16 @@ node build.mjs
 
 Media Compressor と Full Compressor 用のブラウザバンドルと WASM ファイルを生成します。`npm install` にはネットワーク接続が必要です。
 
+Text Converter の sb-edit バンドルを再生成するには、代わりに次を実行します。
+
+```sh
+cd build/text
+npm install
+node build.mjs
+```
+
+`build/text/package.json` で固定したコミットの sb-edit（Leopard プロジェクトの Scratch → JavaScript コンパイラ）から `docs/text/vendor/sb-edit.js` を生成します。`npm install` にはネットワーク接続が必要です。
+
 ### 回帰テスト
 
 各チェックは独立した Node スクリプトです。ルートでの `npm install` は必要ありません。圧縮・修復・透かし処理を変更したときは、関連するチェックを実行してください。
@@ -123,6 +136,7 @@ node build/check/option-tooltip-invariants.mjs
 node build/check/preset-invariants.mjs
 node build/check/repair-invariants.mjs
 node build/check/watermark-invariants.mjs
+node build/check/text-invariants.mjs
 node build/check/goboscript-rules.mjs
 ```
 
@@ -147,4 +161,4 @@ NODE_PATH=/tmp/sb3-tools-runtime/node_modules node build/check/goboscript-runtim
 
 ## ライセンス
 
-SB3 Tools は [MIT License](LICENSE) のもとで配布しています。サードパーティ製コーデックのライセンス表記は `docs/media/vendor/LICENSE.md` を参照してください。
+SB3 Tools は [MIT License](LICENSE) のもとで配布しています。サードパーティ製コーデックのライセンス表記は `docs/media/vendor/LICENSE.md` を、Text Converter が使う sb-edit（Leopard）バンドルの表記は `docs/text/vendor/LICENSE.md` を参照してください。

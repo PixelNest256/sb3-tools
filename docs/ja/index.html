@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SB3 Tools — Scratch プロジェクト向けブラウザツール</title>
-<meta name="description" content="Scratch / TurboWarp の .sb3 向けブラウザツール。project.json 圧縮、メディア圧縮、統合圧縮、アナライザー、検証・修復、透かしチェッカーの6つ。アップロードはありません。">
+<meta name="description" content="Scratch / TurboWarp の .sb3 向けブラウザツール。project.json 圧縮、メディア圧縮、統合圧縮、アナライザー、検証・修復、透かしチェッカーとテキスト変換の7つ。アップロードはありません。">
 <meta name="theme-color" content="#f4f4f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23f4f4f2'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23555551'/%3E%3C/svg%3E">
 <script>
@@ -47,6 +47,7 @@
       <a class="side-link" href="../analyzer/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-6"/><path d="M12 20V5"/><path d="M17 20v-9"/></svg></span>SB3 Analyzer</a>
       <a class="side-link" href="../repair/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>SB3 Repair</a>
       <a class="side-link" href="../watermark/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.8 4.2 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.2-6.8 6-11z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></span>SB3 Watermark Checker</a>
+      <a class="side-link" href="../text/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h6"/></svg></span>テキスト変換</a>
     </nav>
   
 </aside>
@@ -57,40 +58,52 @@
 
             <section class="intro">
       <div class="intro-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1>SB3 Tools</h1></div>
-      <p class="lead">.sb3 向けの6つのツールです。圧縮、解析、修復、透かし確認ができ、すべてブラウザ内で完結します。アップロードは不要です。</p>
+      <p class="lead">.sb3 向けの7つのツールです。圧縮、解析、修復、透かし確認、テキスト変換ができ、すべてブラウザ内で完結します。アップロードは不要です。</p>
     </section>
 
     <div class="cards">
-      <section class="card card-feature" aria-labelledby="card-full">
+      <a class="card card-feature" href="../full/ja/" aria-labelledby="card-full">
         <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><h2 id="card-full">SB3 Full Compressor</h2></div>
         <p class="body">プロジェクトデータとメディアを一度に圧縮します。</p>
-        <div class="actions"><a class="btn-arrow" href="../full/ja/" aria-label="SB3 Full Compressor を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
-      </section>
-      <section class="card" aria-labelledby="card-sb3">
+      
+        <div class="card-foot-row"><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></div>
+      </a>
+      <a class="card" href="../sb3/ja/" aria-labelledby="card-sb3">
         <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="m9.5 12-2.5 2.5 2.5 2.5"/><path d="m14.5 12 2.5 2.5-2.5 2.5"/></svg></span><h2 id="card-sb3">project.json Compressor</h2></div>
         <p class="body">project.json だけを小さくします。メディアはそのままです。</p>
-        <div class="actions"><a class="btn-arrow" href="../sb3/ja/" aria-label="project.json Compressor を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
-      </section>
-      <section class="card card-wide" aria-labelledby="card-media">
+      
+        <div class="card-foot-row"><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></div>
+      </a>
+      <a class="card card-wide" href="../media/ja/" aria-labelledby="card-media">
         <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><h2 id="card-media">SB3 Media Compressor</h2></div>
         <p class="body">コスチュームと音声だけを小さくします。</p>
-        <div class="actions"><a class="btn-arrow" href="../media/ja/" aria-label="SB3 Media Compressor を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
-      </section>
-      <section class="card card-wide" aria-labelledby="card-analyzer">
+      
+        <div class="card-foot-row"><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></div>
+      </a>
+      <a class="card card-wide" href="../analyzer/ja/" aria-labelledby="card-analyzer">
         <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-6"/><path d="M12 20V5"/><path d="M17 20v-9"/></svg></span><h2 id="card-analyzer">SB3 Analyzer</h2></div>
         <p class="body">容量とブロック数の内訳を表示します。</p>
-        <div class="actions"><a class="btn-arrow" href="../analyzer/ja/" aria-label="SB3 Analyzer を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
-      </section>
-      <section class="card card-wide" aria-labelledby="card-repair">
+      
+        <div class="card-foot-row"><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></div>
+      </a>
+      <a class="card" href="../repair/ja/" aria-labelledby="card-repair">
         <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><h2 id="card-repair">SB3 Repair</h2></div>
         <p class="body">壊れた .sb3 を検査し、可能な範囲で修復します。</p>
-        <div class="actions"><a class="btn-arrow" href="../repair/ja/" aria-label="SB3 Repair を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
-      </section>
-      <section class="card card-wide" aria-labelledby="card-watermark">
+      
+        <div class="card-foot-row"><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></div>
+      </a>
+      <a class="card" href="../watermark/ja/" aria-labelledby="card-watermark">
         <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.8 4.2 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.2-6.8 6-11z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></span><h2 id="card-watermark">SB3 Watermark Checker</h2></div>
         <p class="body">SVGコスチュームからSB3 Toolsの透かしを読み取ります。</p>
-        <div class="actions"><a class="btn-arrow" href="../watermark/ja/" aria-label="SB3 Watermark Checker を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
-      </section>
+      
+        <div class="card-foot-row"><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></div>
+      </a>
+      <a class="card" href="../text/ja/" aria-labelledby="card-text">
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h6"/></svg></span><h2 id="card-text">SB3 テキスト変換</h2></div>
+        <p class="body">プロジェクトを LLM 向けの Markdown 1件にまとめます。</p>
+      
+        <div class="card-foot-row"><span class="card-foot">Powered by Leopard (sb-edit)</span><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></div>
+      </a>
     </div>
   </main>
 

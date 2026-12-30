@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB3 Text Converter — turn a Scratch project into Markdown for an LLM</title>
+<meta name="description" content="Convert a Scratch or TurboWarp .sb3 — or a public Scratch project by ID or URL — into a single Markdown document: block code translated to JavaScript with Leopard (sb-edit), plus costume, sound and variable inventories. Preview, copy, or download it for an LLM. Nothing is uploaded.">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23f4f4f2'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23555551'/%3E%3C/svg%3E">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("sb3-text-theme-v1"); } catch (e) {}
+  var dark = saved ? saved === "dark"
+    : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+<script data-goatcounter="https://pixelnest256.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the text converter</a>
+
+
+<header class="topbar">
+  <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="sidebar" aria-label="Open tools menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+  <a class="brand-home topbar-brand" href="../" aria-label="SB3 Text Converter — home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">SB3 Text Converter</span>
+      </a>
+  <div class="topbar-actions">
+    <a class="lang-link" href="ja/" hreflang="ja" lang="ja">日本語</a>
+    <div class="theme-switch" role="group" aria-label="Color theme">
+        <button type="button" data-theme-set="light">Light</button>
+        <button type="button" data-theme-set="dark">Dark</button>
+      </div>
+  </div>
+</header>
+<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  
+  <nav class="side-nav" aria-label="Tools">
+      <a class="side-link" href="../"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>Home</a>
+      <a class="side-link" href="../sb3/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="m9.5 12-2.5 2.5 2.5 2.5"/><path d="m14.5 12 2.5 2.5-2.5 2.5"/></svg></span>project.json Compressor</a>
+      <a class="side-link" href="../media/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>SB3 Media Compressor</a>
+      <a class="side-link" href="../full/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span>SB3 Full Compressor</a>
+      <a class="side-link" href="../analyzer/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-6"/><path d="M12 20V5"/><path d="M17 20v-9"/></svg></span>SB3 Analyzer</a>
+      <a class="side-link" href="../repair/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>SB3 Repair</a>
+      <a class="side-link" href="../watermark/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.8 4.2 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.2-6.8 6-11z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></span>SB3 Watermark Checker</a>
+      <a class="side-link" href="../text/" aria-current="page"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h6"/></svg></span>SB3 Text Converter</a>
+  </nav>
+  
+</aside>
+<div class="sheet">
+  
+
+  <main id="main" class="analyzer-layout text-main">
+    <div class="analyzer-main">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Blocks in,<br>words out.</h1>
+        <p class="lead">
+          Turns a Scratch or TurboWarp project into a single Markdown
+          document an LLM can read: the block code becomes JavaScript via
+          <a href="https://github.com/leopard-js/sb-edit" rel="noopener">sb-edit</a>,
+          the compiler of the <a href="https://github.com/leopard-js/leopard" rel="noopener">Leopard</a>
+          project, with each sprite's costumes, sounds and variables listed
+          alongside. Open a local <code>.sb3</code>, or enter a public
+          Scratch project ID to fetch it. Nothing from your computer is
+          uploaded.
+        </p>
+        <p class="html-note">
+          <strong>What ends up in the Markdown.</strong>
+          Scripts become JavaScript class methods, so control flow reads
+          like ordinary code instead of a tree of block JSON. Media bytes
+          are not included — only asset names. Blocks Leopard cannot
+          translate are kept visible as <code>TODO</code> comments and
+          counted in the summary. The preview below is limited to the
+          first part of large documents; copy and download always carry
+          the complete text.
+        </p>
+      </section>
+
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-head">
+          <h2 id="input-title">Input</h2>
+          <span class="panel-meta">.sb3 · ID</span>
+        </div>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0"
+             aria-describedby="drop-hint" aria-label="Choose an .sb3 file">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+          <span class="drop-glyph" aria-hidden="true">.sb3</span>
+          <p class="drop-title">Drop a project here</p>
+          <p class="drop-hint" id="drop-hint">or <span class="linkish">choose a file</span> from your computer</p>
+        </div>
+        <input type="file" id="fileInput" class="visually-hidden" accept=".sb3,application/zip">
+        <div id="fileRow" class="file-row" hidden>
+          <div class="file-meta">
+            <span class="file-name" id="fileName">project.sb3</span>
+            <span class="file-size" id="fileSize">—</span>
+          </div>
+          <button type="button" id="clearBtn" class="text-btn">Remove</button>
+        </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch project ID or URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" inputmode="numeric" spellcheck="false"
+                   placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">Fetch and convert</button>
+          </div>
+          <p class="hint" id="idHint">Public Scratch projects only. The project data is downloaded from Scratch; nothing is uploaded.</p>
+        </form>
+
+        <p class="hint">Local files are converted in your browser. Costume and sound bytes are never read — only their names are listed.</p>
+      </section>
+
+      <div id="report" hidden>
+        <section class="report" aria-labelledby="summary-title">
+          <div class="panel-head">
+            <h2 id="summary-title">Summary</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">Markdown document</span>
+          </div>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </section>
+
+        <section class="report" id="previewSection" aria-labelledby="preview-title" hidden>
+          <div class="panel-head">
+            <h2 id="preview-title">Preview</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta" id="previewMeta">—</span>
+          </div>
+          <pre class="preview-box" id="previewBox" aria-label="Markdown preview"></pre>
+          <div class="preview-actions">
+            <button type="button" id="showMoreBtn" class="btn-line" hidden>Show more</button>
+            <p class="preview-note" id="previewNote"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="analyzer-side" aria-label="Conversion summary">
+      <section class="readout" aria-labelledby="readout-title">
+        <div class="readout-head">
+          <h2 id="readout-title">Markdown</h2>
+        </div>
+
+        <div class="size-pair">
+          <div class="size-row"><span class="label" id="fileLabel">input</span><span class="value" id="fileValue">—</span></div>
+          <div class="size-row"><span class="label">Markdown</span><span class="value" id="markdownValue">—</span></div>
+          <div class="size-row"><span class="label">lines</span><span class="value" id="linesValue">—</span></div>
+        </div>
+
+        <div class="stat-pair">
+          <div class="stat-line"><span class="label">targets</span><span class="value" id="targetValue">—</span></div>
+          <div class="stat-line"><span class="label">blocks</span><span class="value" id="blockValue">—</span></div>
+          <div class="stat-line"><span class="label">scripts</span><span class="value" id="scriptValue">—</span></div>
+          <div class="stat-line"><span class="label">costumes</span><span class="value" id="costumeValue">—</span></div>
+          <div class="stat-line"><span class="label">sounds</span><span class="value" id="soundValue">—</span></div>
+          <div class="stat-line"><span class="label">TODO blocks</span><span class="value" id="todoValue">—</span></div>
+        </div>
+
+        <div class="status-row">
+          <span class="label">status</span>
+          <span class="status-value" id="statusValue">—</span>
+          <span class="tag" id="statusTag" hidden></span>
+        </div>
+
+        <p class="limit-note" id="statusNote">Choose a project to convert it to Markdown.</p>
+        <p class="run-message" id="phaseLabel" aria-live="polite">Ready</p>
+
+        <div class="readout-actions">
+          <button type="button" id="copyBtn" class="btn-quiet" disabled>Copy Markdown</button>
+          <a class="btn-quiet" id="downloadBtn" href="#" download hidden>Download Markdown</a>
+        </div>
+
+        <div class="readout-foot">
+          <span>Engine: Leopard (sb-edit)</span>
+          <span id="engineVersion">v1.0</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p><strong>SB3 Text Converter</strong> · everything runs in your browser; files are never uploaded.</p>
+    <p class="footer-links">
+      <a class="footer-feedback" href="https://scratch.mit.edu/projects/1395313805/" rel="noopener" title="Comments and feedback on Scratch">Feedback ↗</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://github.com/PixelNest256/sb3-tools" rel="noopener">GitHub repository ↗</a>
+      <span aria-hidden="true">/</span>
+      <span>MIT License</span>
+    </p>
+  </footer>
+</div></div>
+
+<script src="jszip.min.js"></script>
+<script src="converter.js"></script>
+<script src="app.js"></script>
+<script src="../sidebar.js"></script>
+</body>
+</html>

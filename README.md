@@ -7,7 +7,7 @@
   <a href="https://pixelnest256.github.io/sb3-tools/"><img alt="Live demo" src="https://img.shields.io/badge/Live%20Demo-Open-e14b12?style=for-the-badge&logo=githubpages&logoColor=white"></a>
 </p>
 
-**Browser-based tools for Scratch and TurboWarp projects.** Compress `.sb3` files, inspect project structure, recover damaged archives, and check SB3 Tools watermarks — without installing an application or uploading local files to a server.
+**Browser-based tools for Scratch and TurboWarp projects.** Compress `.sb3` files, inspect project structure, recover damaged archives, check SB3 Tools watermarks, and convert projects to Markdown for an LLM — without installing an application or uploading local files to a server.
 
 [Open the website](https://pixelnest256.github.io/sb3-tools/) · [日本語](README.ja.md) · [MIT License](LICENSE)
 
@@ -23,6 +23,7 @@
 | **Analyzer** | Reports project JSON size, media usage, assets, and block counts. Does not modify the project. | [Open](https://pixelnest256.github.io/sb3-tools/analyzer/) |
 | **Repair** | Validates and attempts to recover damaged SB3 archives, project JSON, block references, stores, and asset metadata. | [Open](https://pixelnest256.github.io/sb3-tools/repair/) |
 | **Watermark Checker** | Reads watermark metadata from SVG costumes in a local project or a public Scratch project. | [Open](https://pixelnest256.github.io/sb3-tools/watermark/) |
+| **Text Converter** | Converts a local `.sb3` or a public Scratch project into one Markdown document (Leopard JavaScript plus asset/variable inventories) for an LLM to read. | [Open](https://pixelnest256.github.io/sb3-tools/text/) |
 
 Every tool has English and Japanese pages; Japanese pages are under `/ja/`. The site is static and requires no build step to run.
 
@@ -89,9 +90,11 @@ docs/                   Static website and browser tools
 ├── analyzer/           Analyzer
 ├── repair/             Repair
 ├── watermark/          Watermark Checker
+├── text/               Text Converter (docs/text/vendor holds the sb-edit bundle)
 └── watermark.js        Shared watermark encoder/decoder
 build/
 ├── media/              Codec build script and dependencies
+├── text/               sb-edit (Leopard compiler) bundle build script
 └── check/              Regression and invariant checks
 README.md               English documentation
 README.ja.md            Japanese documentation
@@ -112,6 +115,16 @@ node build.mjs
 
 This generates the browser bundles and WASM files used by the Media and Full Compressors. `npm install` requires network access.
 
+To rebuild the Text Converter's sb-edit bundle instead:
+
+```sh
+cd build/text
+npm install
+node build.mjs
+```
+
+This regenerates `docs/text/vendor/sb-edit.js` from the pinned sb-edit commit in `build/text/package.json` (the Leopard project's Scratch → JavaScript compiler). `npm install` requires network access.
+
 ### Regression checks
 
 These are standalone Node scripts; no root-level package installation is required. Run relevant checks after changing the compressor, repair engine, or watermark implementation:
@@ -123,6 +136,7 @@ node build/check/option-tooltip-invariants.mjs
 node build/check/preset-invariants.mjs
 node build/check/repair-invariants.mjs
 node build/check/watermark-invariants.mjs
+node build/check/text-invariants.mjs
 node build/check/goboscript-rules.mjs
 ```
 
@@ -147,4 +161,4 @@ A real project can be supplied through `GOBOSCRIPT_SB3` or as the first argument
 
 ## License
 
-SB3 Tools is distributed under the [MIT License](LICENSE). See `docs/media/vendor/LICENSE.md` for third-party codec notices.
+SB3 Tools is distributed under the [MIT License](LICENSE). See `docs/media/vendor/LICENSE.md` for third-party codec notices and `docs/text/vendor/LICENSE.md` for the sb-edit (Leopard) bundle used by the Text Converter.

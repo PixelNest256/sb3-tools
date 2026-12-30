@@ -111,24 +111,19 @@ code {
 html[lang="ja"] .intro h1 { font-size: 36px; letter-spacing: 0; }
 html[lang="ja"] .intro .lead { font-size: 15px; line-height: 1.8; }
 
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 20px; }
-
-.btn-arrow {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--rule);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--ink);
-  text-decoration: none;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+/* Cards are whole-card links; the foot row pins a small faint credit
+   (when present) and the frameless arrow to the card's bottom edge. */
+.card-foot-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 10px; margin-top: auto; padding-top: 18px;
 }
-.btn-arrow svg { width: 18px; height: 18px; }
-.btn-arrow:hover { background: var(--signal); border-color: var(--signal-dark); color: var(--on-signal); }
+.card-foot {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.02em;
+  color: var(--ink-soft); opacity: 0.72;
+}
+.card-arrow { display: inline-flex; margin-left: auto; color: var(--ink); transition: color 150ms ease; }
+.card-arrow svg { width: 18px; height: 18px; }
+a.card:hover .card-arrow { color: var(--signal); }
 
 .cards {
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
