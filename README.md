@@ -11,7 +11,7 @@
 
 [Open the website](https://pixelnest256.github.io/sb3-tools/) · [日本語](README.ja.md) · [MIT License](LICENSE)
 
-> Local projects are processed in your browser. The Watermark Checker, Text Converter, and Analyzer can also load public Scratch projects by ID or URL; those features retrieve public project data through a public proxy.
+> Local projects are processed in your browser. The Watermark Checker, Text Converter, Analyzer, and Asset Downloader can also load public Scratch projects by ID or URL; those features retrieve public project data through a public proxy.
 
 ## Tools
 
@@ -24,6 +24,7 @@
 | **Repair** | Validates and attempts to recover damaged SB3 archives, project JSON, block references, stores, and asset metadata. | [Open](https://pixelnest256.github.io/sb3-tools/repair/) |
 | **Watermark Checker** | Reads watermark metadata from SVG costumes in a local project or a public Scratch project. | [Open](https://pixelnest256.github.io/sb3-tools/watermark/) |
 | **Text Converter** | Converts a local `.sb3` or a public Scratch project into one Markdown document (Leopard JavaScript plus asset/variable inventories) for an LLM to read. | [Open](https://pixelnest256.github.io/sb3-tools/text/) |
+| **Asset Downloader** | Collects every costume, backdrop, and sound from a local `.sb3` or a public Scratch project (ID/URL) into one ZIP, named as shown in the editor and optionally grouped by sprite. | [Open](https://pixelnest256.github.io/sb3-tools/assets/) |
 
 Every tool has English and Japanese pages; Japanese pages are under `/ja/`. The site is static and requires no build step to run.
 
@@ -91,6 +92,7 @@ docs/                   Static website and browser tools
 ├── repair/             Repair
 ├── watermark/          Watermark Checker
 ├── text/               Text Converter (docs/text/vendor holds the sb-edit bundle)
+├── assets/             Asset Downloader
 └── watermark.js        Shared watermark encoder/decoder
 build/
 ├── media/              Codec build script and dependencies
@@ -138,6 +140,7 @@ node build/check/repair-invariants.mjs
 node build/check/watermark-invariants.mjs
 node build/check/text-invariants.mjs
 node build/check/analyzer-invariants.mjs
+node build/check/assets-invariants.mjs
 node build/check/goboscript-rules.mjs
 ```
 

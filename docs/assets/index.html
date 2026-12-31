@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB3 Asset Downloader — download every costume and sound as a ZIP</title>
+<meta name="description" content="Extract every costume, backdrop, and sound from a Scratch or TurboWarp .sb3 — or a public Scratch project by ID or URL — into one ZIP named as shown in the editor. Nothing is uploaded.">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23f4f4f2'/%3E%3Crect x='8' y='22' width='5' height='4' fill='%23e14b12'/%3E%3Crect x='14' y='22' width='5' height='4' fill='%23e14b12'/%3E%3Crect x='20' y='22' width='5' height='4' fill='%23e14b12'/%3E%3Cpath d='M16 8v8M12.5 12.5 16 16l3.5-3.5' stroke='%23e14b12' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("sb3-assets-theme-v1"); } catch (e) {}
+  var dark = saved ? saved === "dark"
+    : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+<script data-goatcounter="https://pixelnest256.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the asset downloader</a>
+
+
+<div class="theme-switch theme-switch--floating" role="group" aria-label="Color theme">
+  <button type="button" data-theme-set="light" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+  <button type="button" data-theme-set="dark" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
+<div class="shell">
+<div class="sheet">
+  <a class="brand-home page-brand" href="../" aria-label="SB3 Tools — home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SB3 Tools</span></a>
+  
+
+  <main id="main" class="analyzer-layout assets-main">
+    <div class="analyzer-main">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Take every asset<br>with its editor name.</h1>
+        <p class="lead">
+          Collects every costume, backdrop, and sound in a project into one
+          ZIP, named exactly as they appear in the editor. Open a local
+          <code>.sb3</code>, or enter a public Scratch project ID or URL.
+          Nothing from your computer is uploaded.
+        </p>
+      </section>
+
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-head">
+          <h2 id="input-title">Input</h2>
+          <span class="panel-meta">.sb3 · ID</span>
+        </div>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0"
+             aria-describedby="drop-hint" aria-label="Choose an .sb3 file">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+          <span class="drop-glyph" aria-hidden="true">.zip</span>
+          <p class="drop-title">Drop a project here</p>
+          <p class="drop-hint" id="drop-hint">or <span class="linkish">choose a file</span> from your computer</p>
+        </div>
+        <input type="file" id="fileInput" class="visually-hidden" accept=".sb3,application/zip">
+        <div id="fileRow" class="file-row" hidden>
+          <div class="file-meta">
+            <span class="file-name" id="fileName">project.sb3</span>
+            <span class="file-size" id="fileSize">—</span>
+          </div>
+          <button type="button" id="clearBtn" class="text-btn">Remove</button>
+        </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch project ID or URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">Fetch assets</button>
+          </div>
+          <p class="hint" id="idHint">Public Scratch projects only. The project and each asset are downloaded from Scratch; your files are not uploaded.</p>
+        </form>
+        <p class="input-error" id="inputError" role="alert" hidden></p>
+      </section>
+
+      <section class="options-panel" id="optionsPanel" aria-labelledby="options-title" hidden>
+        <div class="panel-head">
+          <h2 id="options-title">ZIP contents</h2>
+          <span class="panel-meta">options</span>
+        </div>
+        <div class="opt-list">
+          <div class="opt">
+            <input type="checkbox" id="optCostumes" checked>
+            <label for="optCostumes">Costumes and backdrops</label>
+            <p class="opt-note">Every sprite costume, plus the Stage backdrops.</p>
+          </div>
+          <div class="opt">
+            <input type="checkbox" id="optSounds" checked>
+            <label for="optSounds">Sounds</label>
+            <p class="opt-note">Every sound in every sprite, including the Stage.</p>
+          </div>
+          <div class="opt">
+            <input type="checkbox" id="optFiles" checked>
+            <label for="optFiles">Unreferenced files</label>
+            <p class="opt-note">Files inside a local .sb3 that no costume or sound points to, under <code>_unreferenced/</code>. Public projects have none listed.</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="layout" id="layoutSprite" value="sprite" checked>
+            <label for="layoutSprite">Group by sprite</label>
+            <p class="opt-note">One folder per sprite, named as in the editor — e.g. <code>Sprite1/costume1.png</code>.</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="layout" id="layoutFlat" value="flat">
+            <label for="layoutFlat">Flat</label>
+            <p class="opt-note">All files at the ZIP root. Same-named files get a <code>(2)</code>, <code>(3)</code>… suffix.</p>
+          </div>
+        </div>
+        <div class="dl-row assets-download-row">
+          <button type="button" id="downloadZipBtn" class="btn-line is-primary js-download" disabled>Download ZIP</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="analyzer-side" aria-label="Asset summary">
+      <section class="readout" aria-labelledby="readout-title">
+        <div class="readout-head">
+          <h2 id="readout-title">Assets</h2>
+        </div>
+
+        <div class="size-pair">
+          <div class="size-row"><span class="label" id="fileLabel">input</span><span class="value" id="fileValue">—</span></div>
+          <div class="size-row"><span class="label">assets</span><span class="value" id="assetValue">—</span></div>
+          <div class="size-row"><span class="label">costumes</span><span class="value" id="costumeValue">—</span></div>
+          <div class="size-row"><span class="label">sounds</span><span class="value" id="soundValue">—</span></div>
+          <div class="size-row"><span class="label">total size</span><span class="value" id="sizeValue">—</span></div>
+        </div>
+
+        <div class="status-row">
+          <span class="label">status</span>
+          <span class="status-value" id="statusValue">—</span>
+          <span class="tag" id="statusTag" hidden></span>
+        </div>
+
+        <p class="limit-note" id="statusNote">Choose a project to download its assets.</p>
+        <p class="run-message" id="phaseLabel" aria-live="polite">Ready</p>
+
+        <div class="readout-actions">
+          <button type="button" id="downloadZipBtnSide" class="btn-quiet js-download" disabled>Download ZIP</button>
+        </div>
+
+        <div class="readout-foot">
+          <span>Engine: SB3 Asset Downloader</span>
+          <span id="engineVersion">v1.0</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <a class="lang-link" href="ja/" hreflang="ja" lang="ja">日本語</a>
+    <p class="footer-links">
+      <a class="footer-feedback" href="https://scratch.mit.edu/projects/1395313805/" rel="noopener" title="Comments and feedback on Scratch">Feedback ↗</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://github.com/PixelNest256/sb3-tools" rel="noopener">GitHub repository ↗</a>
+      <span aria-hidden="true">/</span>
+      <span>MIT License</span>
+    </p>
+  </footer>
+</div></div>
+
+<script src="jszip.min.js"></script>
+<script src="assets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

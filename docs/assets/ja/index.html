@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB3 Asset Downloader — コスチュームと音声をすべて ZIP でダウンロード</title>
+<meta name="description" content="Scratch / TurboWarp の .sb3、または公開 Scratch プロジェクト（ID / URL）から、コスチューム・背景・音声をすべてエディタの表示名のまま1つの ZIP にまとめてダウンロードします。アップロードはありません。">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23f4f4f2'/%3E%3Crect x='8' y='22' width='5' height='4' fill='%23e14b12'/%3E%3Crect x='14' y='22' width='5' height='4' fill='%23e14b12'/%3E%3Crect x='20' y='22' width='5' height='4' fill='%23e14b12'/%3E%3Cpath d='M16 8v8M12.5 12.5 16 16l3.5-3.5' stroke='%23e14b12' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("sb3-assets-theme-v1"); } catch (e) {}
+  var dark = saved ? saved === "dark"
+    : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
+})();
+</script>
+<link rel="stylesheet" href="../styles.css">
+<script data-goatcounter="https://pixelnest256.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">アセットダウンロードへ移動</a>
+
+
+<div class="theme-switch theme-switch--floating" role="group" aria-label="配色">
+  <button type="button" data-theme-set="light" aria-label="ライト" title="ライト"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+  <button type="button" data-theme-set="dark" aria-label="ダーク" title="ダーク"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
+<div class="shell">
+<div class="sheet">
+  <a class="brand-home page-brand" href="../../ja/" aria-label="SB3 Tools — ホーム"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SB3 Tools</span></a>
+  
+
+  <main id="main" class="analyzer-layout assets-main">
+    <div class="analyzer-main">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">すべてのアセットを、<br>エディタの名前で。</h1>
+        <p class="lead">
+          プロジェクト内のコスチューム・背景・音声をすべて集めて、エディタに
+          表示される名前のまま1つの ZIP でダウンロードできます。ローカルの
+          <code>.sb3</code> を開くか、公開 Scratch プロジェクトの ID / URL を
+          入力してください。ローカルファイルが送信されることはありません。
+        </p>
+      </section>
+
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-head">
+          <h2 id="input-title">入力</h2>
+          <span class="panel-meta">.sb3 · ID</span>
+        </div>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0"
+             aria-describedby="drop-hint" aria-label=".sb3 を選択">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+          <span class="drop-glyph" aria-hidden="true">.zip</span>
+          <p class="drop-title">プロジェクトをドロップ</p>
+          <p class="drop-hint" id="drop-hint">または <span class="linkish">ファイルを選択</span></p>
+        </div>
+        <input type="file" id="fileInput" class="visually-hidden" accept=".sb3,application/zip">
+        <div id="fileRow" class="file-row" hidden>
+          <div class="file-meta">
+            <span class="file-name" id="fileName">project.sb3</span>
+            <span class="file-size" id="fileSize">—</span>
+          </div>
+          <button type="button" id="clearBtn" class="text-btn">削除</button>
+        </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch プロジェクト ID または URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">アセットを取得</button>
+          </div>
+          <p class="hint" id="idHint">公開 Scratch プロジェクトのみ対応します。プロジェクトと各アセットは Scratch からダウンロードされ、あなたのファイルが送信されることはありません。</p>
+        </form>
+        <p class="input-error" id="inputError" role="alert" hidden></p>
+      </section>
+
+      <section class="options-panel" id="optionsPanel" aria-labelledby="options-title" hidden>
+        <div class="panel-head">
+          <h2 id="options-title">ZIP の中身</h2>
+          <span class="panel-meta">オプション</span>
+        </div>
+        <div class="opt-list">
+          <div class="opt">
+            <input type="checkbox" id="optCostumes" checked>
+            <label for="optCostumes">コスチュームと背景</label>
+            <p class="opt-note">すべてのスプライトのコスチュームと、ステージの背景です。</p>
+          </div>
+          <div class="opt">
+            <input type="checkbox" id="optSounds" checked>
+            <label for="optSounds">音声</label>
+            <p class="opt-note">ステージを含むすべてのスプライトの音声です。</p>
+          </div>
+          <div class="opt">
+            <input type="checkbox" id="optFiles" checked>
+            <label for="optFiles">未参照ファイル</label>
+            <p class="opt-note">ローカル .sb3 の中で、どのコスチューム・音声からも参照されていないファイルです。<code>_unreferenced/</code> フォルダに入ります。公開プロジェクトでは表示されません。</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="layout" id="layoutSprite" value="sprite" checked>
+            <label for="layoutSprite">スプライトごとにフォルダ分け</label>
+            <p class="opt-note">エディタの名前のスプライト別フォルダにまとめます。例: <code>Sprite1/costume1.png</code></p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="layout" id="layoutFlat" value="flat">
+            <label for="layoutFlat">フラットにまとめる</label>
+            <p class="opt-note">すべてのファイルを ZIP の直下に入れます。同名のファイルには <code>(2)</code>、<code>(3)</code>… が付きます。</p>
+          </div>
+        </div>
+        <div class="dl-row assets-download-row">
+          <button type="button" id="downloadZipBtn" class="btn-line is-primary js-download" disabled>ZIP をダウンロード</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="analyzer-side" aria-label="アセットの概要">
+      <section class="readout" aria-labelledby="readout-title">
+        <div class="readout-head">
+          <h2 id="readout-title">アセット</h2>
+        </div>
+
+        <div class="size-pair">
+          <div class="size-row"><span class="label" id="fileLabel">入力</span><span class="value" id="fileValue">—</span></div>
+          <div class="size-row"><span class="label">アセット</span><span class="value" id="assetValue">—</span></div>
+          <div class="size-row"><span class="label">コスチューム</span><span class="value" id="costumeValue">—</span></div>
+          <div class="size-row"><span class="label">音声</span><span class="value" id="soundValue">—</span></div>
+          <div class="size-row"><span class="label">合計サイズ</span><span class="value" id="sizeValue">—</span></div>
+        </div>
+
+        <div class="status-row">
+          <span class="label">状態</span>
+          <span class="status-value" id="statusValue">—</span>
+          <span class="tag" id="statusTag" hidden></span>
+        </div>
+
+        <p class="limit-note" id="statusNote">プロジェクトを選ぶとアセットをダウンロードできます。</p>
+        <p class="run-message" id="phaseLabel" aria-live="polite">準備完了</p>
+
+        <div class="readout-actions">
+          <button type="button" id="downloadZipBtnSide" class="btn-quiet js-download" disabled>ZIP をダウンロード</button>
+        </div>
+
+        <div class="readout-foot">
+          <span>エンジン: SB3 Asset Downloader</span>
+          <span id="engineVersion">v1.0</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <a class="lang-link" href="../" hreflang="en" lang="en">English</a>
+    <p class="footer-links">
+      <a class="footer-feedback" href="https://scratch.mit.edu/projects/1395313805/" rel="noopener" title="Scratch でコメント・フィードバックできます">フィードバック ↗</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://github.com/PixelNest256/sb3-tools" rel="noopener">GitHub リポジトリ ↗</a>
+      <span aria-hidden="true">/</span>
+      <span>MIT ライセンス</span>
+    </p>
+  </footer>
+</div></div>
+
+<script src="../jszip.min.js"></script>
+<script src="../assets.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

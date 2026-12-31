@@ -11,7 +11,7 @@
 
 [ウェブサイトを開く](https://pixelnest256.github.io/sb3-tools/ja/) · [English](README.md) · [MIT License](LICENSE)
 
-> ローカルのプロジェクトはブラウザ内で処理します。透かしチェッカー・テキスト変換・アナライザーは公開 Scratch プロジェクトの ID / URL にも対応しており、これらの機能では公開プロキシ経由で Scratch からデータを取得します。
+> ローカルのプロジェクトはブラウザ内で処理します。透かしチェッカー・テキスト変換・アナライザー・アセットダウンローダーは公開 Scratch プロジェクトの ID / URL にも対応しており、これらの機能では公開プロキシ経由で Scratch からデータを取得します。
 
 ## ツール一覧
 
@@ -24,6 +24,7 @@
 | **Repair** | 破損した SB3、JSON、ブロック参照、ストア、アセット情報などを検証し、可能な範囲で修復します。 | [開く](https://pixelnest256.github.io/sb3-tools/repair/ja/) |
 | **Watermark Checker** | ローカルまたは公開 Scratch プロジェクトの SVG コスチュームから透かし情報を読み取ります。 | [開く](https://pixelnest256.github.io/sb3-tools/watermark/ja/) |
 | **Text Converter** | ローカル `.sb3` または公開 Scratch プロジェクトを、LLM が読める1つの Markdown ドキュメント（Leopard の JavaScript＋アセット・変数一覧）に変換します。 | [開く](https://pixelnest256.github.io/sb3-tools/text/ja/) |
+| **Asset Downloader** | ローカル `.sb3` または公開 Scratch プロジェクト（ID / URL）のコスチューム・背景・音声をすべて集め、エディタの表示名で ZIP ダウンロードします（スプライト別フォルダも選択可）。 | [開く](https://pixelnest256.github.io/sb3-tools/assets/ja/) |
 
 各ツールには英語ページと日本語ページ（`/ja/`）があります。サイトは静的ファイルで構成されており、実行時のビルドは不要です。
 
@@ -91,6 +92,7 @@ docs/                   静的サイトとブラウザツール
 ├── repair/             Repair
 ├── watermark/          Watermark Checker
 ├── text/               Text Converter（docs/text/vendor に sb-edit バンドル）
+├── assets/             Asset Downloader
 └── watermark.js        共有の透かしエンコーダー／デコーダー
 build/
 ├── media/              コーデックのビルドスクリプトと依存関係
@@ -138,6 +140,7 @@ node build/check/repair-invariants.mjs
 node build/check/watermark-invariants.mjs
 node build/check/text-invariants.mjs
 node build/check/analyzer-invariants.mjs
+node build/check/assets-invariants.mjs
 node build/check/goboscript-rules.mjs
 ```
 
