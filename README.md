@@ -34,6 +34,8 @@ Every tool has English and Japanese pages; Japanese pages are under `/ja/`. The 
 - **Media Compressor** — when costumes or sounds account for most of the file size.
 - **Full Compressor** — when both passes are needed.
 
+All tools accept either a local `.sb3`/`project.json` file or a public Scratch project ID / URL (the downloaded project is processed locally in your browser).
+
 ### Project-data optimization
 
 The project pass can shorten block and store IDs, remove unused data and default values, simplify code, fold constant expressions, and minify `project.json`. The final-pass compressor removes tested Scratch 3 core menu shadows and the Pen extension's color-parameter menu: string-valued menus become standard text primitives `[10, value]`, while `event_broadcast_menu` uses the VM-native `[11, message name, message ID]` encoding. The supported menu opcodes are explicitly allowlisted and guarded by Scratch VM runtime-equivalence tests; unrecognized, extension-specific, or structurally unsafe menu shadows are preserved. Presets range from conservative cleanup to **Maximum**, with individual options also available.

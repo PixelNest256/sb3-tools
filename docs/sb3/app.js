@@ -106,7 +106,11 @@
       gaugeKept: "{kept}% kept",
       gaugeAria: "Compression gauge: {kept} percent of project.json kept, {removed} percent removed.",
       gaugeNone: "No compression measured yet",
-      gaugeRunning: "Compressing project"
+      gaugeRunning: "Compressing project",
+      fetchInvalidId: "Enter a Scratch project ID (digits) or a project URL.",
+      fetchFailed: "Could not fetch the Scratch project.",
+      remoteUnavailable: "The project fetch module did not load. Reload the page and try again.",
+      remoteSource: "Scratch project #{id}"
     },
     ja: {
       phases: {
@@ -217,7 +221,11 @@
       gaugeKept: "{kept}% 残存",
       gaugeAria: "圧縮ゲージ: project.json の {kept}% が残り、{removed}% を削減しました。",
       gaugeNone: "まだ計測結果はありません",
-      gaugeRunning: "プロジェクトを圧縮中"
+      gaugeRunning: "プロジェクトを圧縮中",
+      fetchInvalidId: "Scratch プロジェクトの ID（数字）または URL を入力してください。",
+      fetchFailed: "Scratch プロジェクトを取得できませんでした。",
+      remoteUnavailable: "プロジェクト取得モジュールを読み込めませんでした。ページを再読み込みしてお試しください。",
+      remoteSource: "Scratch プロジェクト #{id}"
     }
   };
 
@@ -365,6 +373,9 @@
     fileName: document.getElementById("fileName"),
     fileSize: document.getElementById("fileSize"),
     clearBtn: document.getElementById("clearBtn"),
+    idForm: document.getElementById("idForm"),
+    projectId: document.getElementById("projectId"),
+    fetchBtn: document.getElementById("fetchBtn"),
     resetOptions: document.getElementById("resetOptions"),
     jsonSizes: document.getElementById("jsonSizes"),
     fileSizes: document.getElementById("fileSizes"),
@@ -405,6 +416,7 @@
   var staleAfterRun = false;
   var lastPercent = 0;
   var runId = 0;
+  var remoteSeq = 0;
 
   // ------------------------------------------------------------ helpers
 
@@ -629,6 +641,7 @@
 
   function resetAll() {
     runId += 1;
+    remoteSeq += 1;
     revokeUrl();
     result = null;
     currentFile = null;
@@ -638,6 +651,8 @@
     el.fileName.textContent = "project.sb3";
     el.fileSize.textContent = "—";
     el.fileInput.value = "";
+    if (el.projectId) el.projectId.value = "";
+    if (el.fetchBtn) el.fetchBtn.disabled = false;
     el.runAgainBtn.hidden = true;
     el.cancelBtn.hidden = true;
     setBusy(false);
@@ -711,6 +726,46 @@
     el.downloadBtn.textContent = /\.json$/i.test(file.name) ? L.downloadJson : L.downloadSb3;
     el.stats.hidden = true;
     startCompression();
+  }
+
+  // --------------------------------------- public Scratch project fetch
+
+  function setFetchBusy(busy) {
+    if (el.fetchBtn) el.fetchBtn.disabled = !!busy;
+  }
+
+  function fetchRemoteProject(value) {
+    if (!window.SB3Remote) { showError(L.remoteUnavailable); return; }
+    var id = window.SB3Remote.parseProjectId(value);
+    if (!id) {
+      showError(L.fetchInvalidId);
+      if (el.projectId) el.projectId.focus();
+      return;
+    }
+    var seq = ++remoteSeq;
+    setFetchBusy(true);
+    el.fileName.textContent = fmt(L.remoteSource, { id: id });
+    el.fileSize.textContent = "";
+    el.fileRow.hidden = false;
+    setPhase(fmt(L.remoteSource, { id: id }));
+    setMessage(fmt(L.remoteSource, { id: id }), false);
+
+    window.SB3Remote.fetchProjectFile(value, {
+      jszipUrl: APP_BASE + "jszip.min.js",
+      onPhase: function (text) {
+        if (seq !== remoteSeq) return;
+        setPhase(text);
+        setMessage(text, false);
+      }
+    }).then(function (fetched) {
+      if (seq !== remoteSeq) return;
+      setFetchBusy(false);
+      handleFile(fetched.file);
+    }).catch(function (error) {
+      if (seq !== remoteSeq) return;
+      setFetchBusy(false);
+      showError(error && error.message ? error.message : L.fetchFailed);
+    });
   }
 
   // ------------------------------------------------------------- worker
@@ -1038,6 +1093,13 @@
     if (running) cancelRun();
     resetAll();
   });
+
+  if (el.idForm) {
+    el.idForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      fetchRemoteProject(el.projectId.value);
+    });
+  }
 
   el.runAgainBtn.addEventListener("click", startCompression);
   el.cancelBtn.addEventListener("click", cancelRun);

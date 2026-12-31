@@ -41,11 +41,12 @@
         <p class="lead">
           <code>project.json</code> の論理圧縮と、コスチューム・音のメディア圧縮を
           まとめて実行し、最後に1回だけ梱包し直します。すべてこのタブ内で完結し、
-          アップロードもインストールも要りません。
+          アップロードもインストールも要りません。公開 Scratch プロジェクトを
+          ID または URL で取得することもできます。
         </p>
         <p class="lead">各 SVG コスチュームに、圧縮日時（UTC）・元のファイル名・バージョン・オプションを含む小さな SB3 Tools 透かしが入ります。<a href="../../watermark/ja/">透かしチェッカーで確認できます</a>。</p>
         <dl class="spec">
-          <div><dt>読み込み</dt><dd>.sb3</dd></div>
+          <div><dt>読み込み</dt><dd>.sb3 / Scratch ID・URL</dd></div>
           <div><dt>書き出し</dt><dd>*_full.sb3</dd></div>
         </dl>
       </section>
@@ -53,7 +54,7 @@
       <section class="panel input-panel" aria-labelledby="input-title">
         <div class="panel-head">
           <h2 id="input-title">入力</h2>
-          <span class="panel-meta">.sb3</span>
+          <span class="panel-meta">.sb3 · ID</span>
         </div>
         <div id="dropzone" class="dropzone" role="button" tabindex="0"
              aria-describedby="drop-hint" aria-label=".sb3 を選択">
@@ -73,6 +74,16 @@
           </div>
           <button type="button" id="clearBtn" class="text-btn">削除</button>
         </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch プロジェクト ID または URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" inputmode="numeric" spellcheck="false"
+                   placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">取得して圧縮</button>
+          </div>
+          <p class="hint" id="idHint">公開 Scratch プロジェクトのみ対応します。プロジェクトとアセットは Scratch からダウンロードされ、あなたのファイルが送信されることはありません。</p>
+        </form>
       </section>
 
       <section class="panel options-panel" aria-labelledby="options-title">
@@ -308,6 +319,7 @@
 </div></div>
 
 <script src="../../menu.js"></script>
+<script src="../../scratch-remote.js"></script>
 <script src="../app.js"></script>
 </body>
 </html>

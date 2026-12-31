@@ -22,7 +22,11 @@
       status: { valid: "Valid", warnings: "Valid with warnings", needsRepair: "Needs repair", repaired: "Repaired", noChanges: "No changes needed", unresolved: "Unresolved errors", ready: "Ready to download", unrepairable: "Cannot repair automatically" },
       notes: { valid: "No structural errors were found.", warnings: "The project loads, but some issues are worth fixing.", needsRepair: "Run the repair to fix the errors above.", repaired: "The repaired project passed strict validation.", noChanges: "The file already passed strict validation.", unresolved: "Some errors could not be repaired. See the list below.", ready: "Download the repaired .sb3 below.", cannotRepair: "project.json is not recoverable JSON, so automatic repair cannot start." },
       summary: { container: "container", projectJson: "project.json", targets: "targets", blocks: "blocks", assets: "assets", output: "output", outputSize: "output size", salvaged: "salvaged ZIP", direct: "read directly", recovered: "recovered", jsonInput: "raw project.json", zip: "ZIP archive" },
-      labels: { fixed: "repairs", containerNotes: "recovery notes", jsonNotes: "project.json notes", noIssues: "No issues.", noActions: "No repairs were recorded.", issueCount: "{errors} errors · {warnings} warnings · {infos} notes", more: "…and {count} more", optionsChanged: "Options changed. Run the repair to apply them." }
+      labels: { fixed: "repairs", containerNotes: "recovery notes", jsonNotes: "project.json notes", noIssues: "No issues.", noActions: "No repairs were recorded.", issueCount: "{errors} errors · {warnings} warnings · {infos} notes", more: "…and {count} more", optionsChanged: "Options changed. Run the repair to apply them." },
+      fetchInvalidId: "Enter a Scratch project ID (digits) or a project URL.",
+      fetchFailed: "Could not fetch the Scratch project.",
+      fetchUnavailable: "The project fetch module did not load. Reload the page and try again.",
+      remoteSource: "Scratch project #{id}"
     },
     ja: {
       phases: { load: "ファイル読み込み", json: "project.json 解析", structure: "ターゲットと変数の修復", blocks: "ブロック参照の修復", assets: "メディアの確認", monitors: "モニターの修復", validate: "結果の検証", package: ".sb3 再パッケージ", done: "完了" },
@@ -36,7 +40,11 @@
       status: { valid: "正常", warnings: "警告あり", needsRepair: "要修復", repaired: "修復済み", noChanges: "変更なし", unresolved: "未解決のエラー", ready: "ダウンロード可", unrepairable: "自動修復できません" },
       notes: { valid: "構造上のエラーは見つかりませんでした。", warnings: "読み込みはできますが、直した方がよい問題があります。", needsRepair: "上のエラーを修復してください。", repaired: "修復後のプロジェクトは厳格な検証に合格しました。", noChanges: "このファイルはすでに厳格な検証に合格しています。", unresolved: "修復できなかったエラーがあります。下の一覧を確認してください。", ready: "下から修復済みの .sb3 をダウンロードできます。", cannotRepair: "project.json を JSON として復元できないため、自動修復を開始できません。" },
       summary: { container: "コンテナ", projectJson: "project.json", targets: "ターゲット", blocks: "ブロック", assets: "アセット", output: "出力", outputSize: "出力サイズ", salvaged: "ZIP を復元", direct: "直接読み込み", recovered: "復元", jsonInput: "project.json 単体", zip: "ZIP アーカイブ" },
-      labels: { fixed: "修復件数", containerNotes: "復元メモ", jsonNotes: "project.json メモ", noIssues: "問題はありません。", noActions: "記録された修復はありません。", issueCount: "エラー {errors} · 警告 {warnings} · 情報 {infos}", more: "…ほか {count} 件", optionsChanged: "設定を変更しました。修復を実行すると反映されます。" }
+      labels: { fixed: "修復件数", containerNotes: "復元メモ", jsonNotes: "project.json メモ", noIssues: "問題はありません。", noActions: "記録された修復はありません。", issueCount: "エラー {errors} · 警告 {warnings} · 情報 {infos}", more: "…ほか {count} 件", optionsChanged: "設定を変更しました。修復を実行すると反映されます。" },
+      fetchInvalidId: "Scratch プロジェクトの ID（数字）または URL を入力してください。",
+      fetchFailed: "Scratch プロジェクトを取得できませんでした。",
+      fetchUnavailable: "プロジェクト取得モジュールを読み込めませんでした。ページを再読み込みしてお試しください。",
+      remoteSource: "Scratch プロジェクト #{id}"
     }
   };
 
@@ -55,6 +63,7 @@
 
   var el = {};
   var state = { file: null, buffer: null, name: "", inspect: null, repair: null, output: null, report: null, worker: null, busy: false, urls: [] };
+  var remoteSeq = 0;
 
   function t(key, vars) {
     var value = STR[LANG] || STR.en;
@@ -80,7 +89,7 @@
   }
 
   function cache() {
-    ["dropzone", "fileInput", "fileRow", "fileName", "fileSize", "clearBtn", "optFill", "optReplace", "optMonitors", "optCalls", "inspectBtn", "repairBtn", "inspectBtnSide", "repairBtnSide", "runHint", "phaseLabel", "statusValue", "statusTag", "statusNote", "fileValue", "jsonValue", "targetValue", "blockValue", "assetValue", "errorsBefore", "warningsBefore", "errorsAfter", "warningsAfter", "fixedValue", "report", "summaryGrid", "actionsSection", "actionsMeta", "actionList", "beforeSection", "beforeMeta", "beforeList", "afterSection", "afterMeta", "afterList", "downloadRow", "downloadSb3", "downloadJson", "downloadReport", "engineVersion"].forEach(function (id) {
+    ["dropzone", "fileInput", "fileRow", "fileName", "fileSize", "clearBtn", "idForm", "projectId", "fetchBtn", "optFill", "optReplace", "optMonitors", "optCalls", "inspectBtn", "repairBtn", "inspectBtnSide", "repairBtnSide", "runHint", "phaseLabel", "statusValue", "statusTag", "statusNote", "fileValue", "jsonValue", "targetValue", "blockValue", "assetValue", "errorsBefore", "warningsBefore", "errorsAfter", "warningsAfter", "fixedValue", "report", "summaryGrid", "actionsSection", "actionsMeta", "actionList", "beforeSection", "beforeMeta", "beforeList", "afterSection", "afterMeta", "afterList", "downloadRow", "downloadSb3", "downloadJson", "downloadReport", "engineVersion"].forEach(function (id) {
       el[id] = document.getElementById(id);
     });
   }
@@ -412,12 +421,48 @@
     });
   }
 
+  function setFetchBusy(busy) {
+    if (el.fetchBtn) el.fetchBtn.disabled = !!busy;
+  }
+
+  function fetchRemoteProject(value) {
+    if (!window.SB3Remote) { setError(t("fetchUnavailable")); return; }
+    var id = window.SB3Remote.parseProjectId(value);
+    if (!id) {
+      setError(t("fetchInvalidId"));
+      if (el.projectId) el.projectId.focus();
+      return;
+    }
+    var seq = ++remoteSeq;
+    setFetchBusy(true);
+    el.fileRow.hidden = false;
+    el.fileName.textContent = t("remoteSource", { id: id });
+    el.fileSize.textContent = "";
+    setPhase(t("remoteSource", { id: id }));
+
+    window.SB3Remote.fetchProjectFile(value, {
+      jszipUrl: BASE + "jszip.min.js",
+      onPhase: function (text) { if (seq === remoteSeq) setPhase(text); }
+    }).then(function (fetched) {
+      if (seq !== remoteSeq) return;
+      setFetchBusy(false);
+      handleFile(fetched.file);
+    }).catch(function (error) {
+      if (seq !== remoteSeq) return;
+      setFetchBusy(false);
+      setError((error && error.message) || t("fetchFailed"));
+    });
+  }
+
   function reset() {
+    remoteSeq += 1;
     cancelWorker();
     state.file = null; state.buffer = null; state.name = "";
     state.inspect = null; state.report = null; state.output = null;
     clearDownloads();
     el.fileInput.value = "";
+    if (el.projectId) el.projectId.value = "";
+    if (el.fetchBtn) el.fetchBtn.disabled = false;
     el.fileRow.hidden = true;
     el.report.hidden = true;
     el.downloadRow.hidden = true;
@@ -466,6 +511,12 @@
     });
     el.fileInput.addEventListener("change", function () { handleFile(el.fileInput.files && el.fileInput.files[0]); });
     el.clearBtn.addEventListener("click", reset);
+    if (el.idForm) {
+      el.idForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        fetchRemoteProject(el.projectId.value);
+      });
+    }
     el.inspectBtn.addEventListener("click", function () { run("inspect"); });
     el.repairBtn.addEventListener("click", function () { run("repair"); });
     el.inspectBtnSide.addEventListener("click", function () { run("inspect"); });

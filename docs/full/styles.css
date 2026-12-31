@@ -1654,3 +1654,38 @@ html[lang="ja"] .footer { font-size: 11px; line-height: 1.7; }
 /* Keep the footer well clear of the content above it (the shared sheet
    otherwise lets this margin collapse to zero on tall pages). */
 .sheet > .footer { margin-top: 120px; }
+
+/* ------------------------------------------- Scratch ID/URL fetch form */
+.id-fetch { margin-top: 18px; }
+.id-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+html[lang="ja"] .id-label { letter-spacing: 0.02em; }
+.id-row { display: flex; gap: 8px; }
+.id-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.2;
+}
+.id-row input::placeholder { color: var(--ink-soft); opacity: 0.7; }
+.id-row input:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+.id-row .btn-line { flex: 0 0 auto; border-radius: 10px; padding: 9px 14px; }
+.id-row .btn-line:disabled { opacity: 0.45; cursor: not-allowed; }
+.id-fetch .hint { margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+@media (max-width: 480px) {
+  .id-row { flex-direction: column; }
+  .id-row .btn-line { width: 100%; }
+}

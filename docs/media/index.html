@@ -46,10 +46,11 @@
           resampling audio — then repacks the file. Your scripts are left
           untouched. SVG costumes receive a small SB3 Tools watermark after
           optimisation, so <code>project.json</code> changes only for a converted
-          asset or a watermarked SVG's new asset ID.
+          asset or a watermarked SVG's new asset ID. You can also fetch a
+          public Scratch project by ID or URL.
         </p>
         <dl class="spec">
-          <div><dt>Reads</dt><dd>.sb3</dd></div>
+          <div><dt>Reads</dt><dd>.sb3 / Scratch ID·URL</dd></div>
           <div><dt>Writes</dt><dd>*_media.sb3</dd></div>
         </dl>
       </section>
@@ -57,7 +58,7 @@
       <section class="panel input-panel" aria-labelledby="input-title">
         <div class="panel-head">
           <h2 id="input-title">Input</h2>
-          <span class="panel-meta">.sb3</span>
+          <span class="panel-meta">.sb3 · ID</span>
         </div>
 
         <div id="dropzone" class="dropzone" role="button" tabindex="0"
@@ -79,6 +80,17 @@
           </div>
           <button type="button" id="clearBtn" class="text-btn">Remove</button>
         </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch project ID or URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" inputmode="numeric" spellcheck="false"
+                   placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">Fetch and compress</button>
+          </div>
+          <p class="hint" id="idHint">Public Scratch projects only. The project and its assets are downloaded from Scratch; your files are not uploaded.</p>
+        </form>
+
         <p class="hint">Every SVG costume receives a small SB3 Tools watermark after media compression, with the UTC time, original file name, version and option flags. <a href="../watermark/">Read it with the Watermark Checker</a>.</p>
       </section>
 
@@ -249,6 +261,7 @@
 </div></div>
 
 <script src="../menu.js"></script>
+<script src="../scratch-remote.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -43,6 +43,7 @@
           照らして厳格に検証します。壊れた ZIP や <code>project.json</code> の復元、
           ブロック参照・変数・アセット・カスタムブロック・モニターの修復を行い、
           読み込める <code>.sb3</code> を書き出します。アップロードはありません。
+          公開 Scratch プロジェクトを ID または URL で取得して検査することもできます。
         </p>
         <p class="html-note">
           <strong>厳格な検証。</strong>
@@ -55,7 +56,7 @@
       <section class="panel input-panel" aria-labelledby="input-title">
         <div class="panel-head">
           <h2 id="input-title">入力</h2>
-          <span class="panel-meta">.sb3 / project.json</span>
+          <span class="panel-meta">.sb3 / .json · ID</span>
         </div>
         <div id="dropzone" class="dropzone" role="button" tabindex="0"
              aria-describedby="drop-hint" aria-label=".sb3 または project.json を選ぶ">
@@ -75,6 +76,17 @@
           </div>
           <button type="button" id="clearBtn" class="text-btn">削除</button>
         </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch プロジェクト ID または URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" inputmode="numeric" spellcheck="false"
+                   placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">取得して検査</button>
+          </div>
+          <p class="hint" id="idHint">公開 Scratch プロジェクトのみ対応します。プロジェクトとアセットは Scratch からダウンロードされ、あなたのファイルが送信されることはありません。</p>
+        </form>
+
         <p class="hint">
           <code>project.json</code> 単体も読み込めます。その場合メディアは復元できないため、
           不足するコスチューム／音にはプレースホルダーを使います。
@@ -219,6 +231,7 @@
 <script src="../jszip.min.js"></script>
 <script src="../repair.js"></script>
 <script src="../../menu.js"></script>
+<script src="../../scratch-remote.js"></script>
 <script src="../app.js"></script>
 </body>
 </html>

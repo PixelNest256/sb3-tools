@@ -43,10 +43,11 @@
         <p class="lead">
           Removes unused data, shortens IDs, and shares repeated code inside
           an <code>.sb3</code> file. The result opens and runs with the same
-          behavior — no upload, no install.
+          behavior — no upload, no install. You can also fetch a public Scratch
+          project by ID or URL.
         </p>
         <dl class="spec">
-          <div><dt>Reads</dt><dd>.sb3 / project.json</dd></div>
+          <div><dt>Reads</dt><dd>.sb3 / project.json / Scratch ID·URL</dd></div>
           <div><dt>Writes</dt><dd>*_compressed.sb3</dd></div>
         </dl>
       </section>
@@ -54,7 +55,7 @@
       <section class="panel input-panel" aria-labelledby="input-title">
         <div class="panel-head">
           <h2 id="input-title">Input</h2>
-          <span class="panel-meta">.sb3 / .json</span>
+          <span class="panel-meta">.sb3 / .json · ID</span>
         </div>
 
         <div id="dropzone" class="dropzone" role="button" tabindex="0"
@@ -76,6 +77,17 @@
           </div>
           <button type="button" id="clearBtn" class="text-btn">Remove</button>
         </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch project ID or URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" inputmode="numeric" spellcheck="false"
+                   placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">Fetch and compress</button>
+          </div>
+          <p class="hint" id="idHint">Public Scratch projects only. The project and its assets are downloaded from Scratch; your files are not uploaded.</p>
+        </form>
+
         <p class="hint">Every SVG costume receives a small SB3 Tools watermark with the UTC time, original file name, version and option flags. <a href="../watermark/">Read it with the Watermark Checker</a>.</p>
       </section>
 
@@ -238,6 +250,7 @@
 </div></div>
 
 <script src="../menu.js"></script>
+<script src="../scratch-remote.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

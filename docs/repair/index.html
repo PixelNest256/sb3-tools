@@ -43,7 +43,8 @@
           project structure, recovers a damaged ZIP or <code>project.json</code>,
           repairs dangling block links, missing stores, assets, custom-block
           mutations and monitors, then writes a loadable <code>.sb3</code>.
-          Nothing is uploaded.
+          Nothing is uploaded. A public Scratch project can also be fetched by
+          ID or URL.
         </p>
         <p class="html-note">
           <strong>Strict by design.</strong>
@@ -57,7 +58,7 @@
       <section class="panel input-panel" aria-labelledby="input-title">
         <div class="panel-head">
           <h2 id="input-title">Input</h2>
-          <span class="panel-meta">.sb3 / project.json</span>
+          <span class="panel-meta">.sb3 / .json · ID</span>
         </div>
         <div id="dropzone" class="dropzone" role="button" tabindex="0"
              aria-describedby="drop-hint" aria-label="Choose an .sb3 or project.json file">
@@ -77,6 +78,17 @@
           </div>
           <button type="button" id="clearBtn" class="text-btn">Remove</button>
         </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch project ID or URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" inputmode="numeric" spellcheck="false"
+                   placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">Fetch and inspect</button>
+          </div>
+          <p class="hint" id="idHint">Public Scratch projects only. The project and its assets are downloaded from Scratch; your files are not uploaded.</p>
+        </form>
+
         <p class="hint">
           A raw <code>project.json</code> is accepted too. Its media cannot be
           recovered, so placeholders are used where a costume or sound is missing.
@@ -221,6 +233,7 @@
 <script src="jszip.min.js"></script>
 <script src="repair.js"></script>
 <script src="../menu.js"></script>
+<script src="../scratch-remote.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

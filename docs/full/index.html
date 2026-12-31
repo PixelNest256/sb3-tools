@@ -41,11 +41,12 @@
         <p class="lead">
           Both compressors in one pass: the project logic inside
           <code>project.json</code> and the costumes and sounds, then a single
-          repack. Runs entirely in this tab — no upload, no install.
+          repack. Runs entirely in this tab — no upload, no install. You can
+          also fetch a public Scratch project by ID or URL.
         </p>
         <p class="lead">Each SVG costume receives a small SB3 Tools watermark containing the compression time (UTC), original file name, version, and option flags. <a href="../watermark/">Check it with the Watermark Checker</a>.</p>
         <dl class="spec">
-          <div><dt>Reads</dt><dd>.sb3</dd></div>
+          <div><dt>Reads</dt><dd>.sb3 / Scratch ID·URL</dd></div>
           <div><dt>Writes</dt><dd>*_full.sb3</dd></div>
         </dl>
       </section>
@@ -53,7 +54,7 @@
       <section class="panel input-panel" aria-labelledby="input-title">
         <div class="panel-head">
           <h2 id="input-title">Input</h2>
-          <span class="panel-meta">.sb3</span>
+          <span class="panel-meta">.sb3 · ID</span>
         </div>
         <div id="dropzone" class="dropzone" role="button" tabindex="0"
              aria-describedby="drop-hint" aria-label="Choose an .sb3 file">
@@ -73,6 +74,16 @@
           </div>
           <button type="button" id="clearBtn" class="text-btn">Remove</button>
         </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch project ID or URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" inputmode="numeric" spellcheck="false"
+                   placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">Fetch and compress</button>
+          </div>
+          <p class="hint" id="idHint">Public Scratch projects only. The project and its assets are downloaded from Scratch; your files are not uploaded.</p>
+        </form>
       </section>
 
       <section class="panel options-panel" aria-labelledby="options-title">
@@ -308,6 +319,7 @@
 </div></div>
 
 <script src="../menu.js"></script>
+<script src="../scratch-remote.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

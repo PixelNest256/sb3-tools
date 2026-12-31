@@ -69,7 +69,11 @@
       },
       threadsNote: "({n} parallel workers)",
       confirmManual: "Choose a project to list its media.",
-      glyph: { image: "IMG", vector: "SVG", audio: "SND", wav: "WAV", mp3: "MP3" }
+      glyph: { image: "IMG", vector: "SVG", audio: "SND", wav: "WAV", mp3: "MP3" },
+      fetchInvalidId: "Enter a Scratch project ID (digits) or a project URL.",
+      fetchFailed: "Could not fetch the Scratch project.",
+      remoteUnavailable: "The project fetch module did not load. Reload the page and try again.",
+      remoteSource: "Scratch project #{id}"
     },
     ja: {
       phases: {
@@ -135,7 +139,11 @@
       },
       threadsNote: "（並列 {n}）",
       confirmManual: "プロジェクトを選ぶとメディアを一覧できます。",
-      glyph: { image: "画像", vector: "SVG", audio: "音声", wav: "WAV", mp3: "MP3" }
+      glyph: { image: "画像", vector: "SVG", audio: "音声", wav: "WAV", mp3: "MP3" },
+      fetchInvalidId: "Scratch プロジェクトの ID（数字）または URL を入力してください。",
+      fetchFailed: "Scratch プロジェクトを取得できませんでした。",
+      remoteUnavailable: "プロジェクト取得モジュールを読み込めませんでした。ページを再読み込みしてお試しください。",
+      remoteSource: "Scratch プロジェクト #{id}"
     }
   };
 
@@ -165,6 +173,9 @@
     fileName: document.getElementById("fileName"),
     fileSize: document.getElementById("fileSize"),
     clearBtn: document.getElementById("clearBtn"),
+    idForm: document.getElementById("idForm"),
+    projectId: document.getElementById("projectId"),
+    fetchBtn: document.getElementById("fetchBtn"),
     resetOptions: document.getElementById("resetOptions"),
     modeAuto: document.getElementById("modeAuto"),
     modeManual: document.getElementById("modeManual"),
@@ -230,6 +241,7 @@
   var mode = "auto";
   var strength = "balanced";
   var runId = 0;
+  var remoteSeq = 0;
   var ledgerOpen = true;
   var poolSize = 0;
   var deltaEls = new Map();
@@ -780,6 +792,7 @@
 
   function resetAll() {
     runId += 1;
+    remoteSeq += 1;
     revokeUrl();
     result = null;
     scan = null;
@@ -790,6 +803,8 @@
     el.fileName.textContent = "project.sb3";
     el.fileSize.textContent = "—";
     el.fileInput.value = "";
+    if (el.projectId) el.projectId.value = "";
+    if (el.fetchBtn) el.fetchBtn.disabled = false;
     el.runAgainBtn.hidden = true;
     el.cancelBtn.hidden = true;
     el.ledger.hidden = true;
@@ -850,6 +865,46 @@
     el.cancelBtn.hidden = true;
     resetReadout();
     startScan();
+  }
+
+  // --------------------------------------- public Scratch project fetch
+
+  function setFetchBusy(busy) {
+    if (el.fetchBtn) el.fetchBtn.disabled = !!busy;
+  }
+
+  function fetchRemoteProject(value) {
+    if (!window.SB3Remote) { showError(L.remoteUnavailable); return; }
+    var id = window.SB3Remote.parseProjectId(value);
+    if (!id) {
+      showError(L.fetchInvalidId);
+      if (el.projectId) el.projectId.focus();
+      return;
+    }
+    var seq = ++remoteSeq;
+    setFetchBusy(true);
+    el.fileName.textContent = fmt(L.remoteSource, { id: id });
+    el.fileSize.textContent = "";
+    el.fileRow.hidden = false;
+    setPhase(fmt(L.remoteSource, { id: id }));
+    setMessage(fmt(L.remoteSource, { id: id }), false);
+
+    window.SB3Remote.fetchProjectFile(value, {
+      jszipUrl: APP_BASE + "jszip.min.js",
+      onPhase: function (text) {
+        if (seq !== remoteSeq) return;
+        setPhase(text);
+        setMessage(text, false);
+      }
+    }).then(function (fetched) {
+      if (seq !== remoteSeq) return;
+      setFetchBusy(false);
+      handleFile(fetched.file);
+    }).catch(function (error) {
+      if (seq !== remoteSeq) return;
+      setFetchBusy(false);
+      showError(error && error.message ? error.message : L.fetchFailed);
+    });
   }
 
   // ------------------------------------------------------------- engine
@@ -1249,6 +1304,13 @@
     if (running) cancelRun();
     resetAll();
   });
+
+  if (el.idForm) {
+    el.idForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      fetchRemoteProject(el.projectId.value);
+    });
+  }
 
   el.runAgainBtn.addEventListener("click", function () {
     if (mode === "manual" && scan) startCompression();
