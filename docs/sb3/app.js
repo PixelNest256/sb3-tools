@@ -67,7 +67,9 @@
         comments_removed: "comments removed",
         workspace_compacted: "workspace blocks re-flowed",
         menu_shadows_compacted: "menu shadow blocks compacted",
-        float_values_rounded: "long decimals rounded"
+        float_values_rounded: "long decimals rounded",
+        zip_entries_stored: "ZIP entries stored uncompressed",
+        zip_reorder_saved_bytes: "bytes saved by ZIP-friendly JSON order"
       },
       ready: "Ready",
       settingsChanged: "Settings changed",
@@ -176,7 +178,9 @@
         comments_removed: "コメントを削除",
         workspace_compacted: "ブロックの配置を再構成",
         menu_shadows_compacted: "メニューシャドウを圧縮",
-        float_values_rounded: "長い小数を丸め"
+        float_values_rounded: "長い小数を丸め",
+        zip_entries_stored: "ZIPに非圧縮で格納したエントリ",
+        zip_reorder_saved_bytes: "ZIP向けJSON整形で削減したバイト"
       },
       ready: "準備完了",
       settingsChanged: "設定を変更しました",
@@ -268,7 +272,8 @@
     counterLoopToForEach: false,
     normalizeTypes: false,
     stripNullFieldIds: false,
-    zeroTopLevelCoords: false
+    zeroTopLevelCoords: false,
+    zipFriendly: false
   };
 
   // Presets are cumulative. Maximum enables the careful asset/store cleanup
@@ -290,7 +295,7 @@
     ];
     var maxStage = [
       "stripComments", "compactWorkspace", "removeMonitors", "zeroTopLevelCoords",
-      "removeDeadAssets", "removeWriteOnly"
+      "removeDeadAssets", "removeWriteOnly", "zipFriendly"
     ];
     // Keep the size-oriented transforms out of the speed preset: they can
     // add procedure/loop dispatches or temporary-variable reads and writes.
@@ -347,7 +352,8 @@
     "dead_assets_skipped",
     "writeonly_vars_removed", "writeonly_lists_removed",
     "duplicate_assignments_removed", "empty_ifs_removed", "counter_repeats_converted",
-    "md5ext_removed", "numeric_strings_normalized", "meta_agent_cleared"
+    "md5ext_removed", "numeric_strings_normalized", "meta_agent_cleared",
+    "zip_entries_stored", "zip_reorder_saved_bytes"
   ];
 
   var STORAGE_KEY = "sb3-compressor-options-v3";

@@ -94,7 +94,7 @@
             <button type="button" class="preset-btn" data-preset="cleanup" aria-pressed="false" title="Also shorten names, remove do-nothing blocks, simplify if-else, inline single-use definitions, and fold constants.">Code cleanup</button>
             <button type="button" class="preset-btn" data-preset="optimize" aria-pressed="true" title="Also extract repeated code, merge similar code, and turn repeated runs into loops.">Code optimization</button>
             <button type="button" class="preset-btn" data-preset="speed" aria-pressed="false" title="Maximum cleanup without duplicate extraction, near-duplicate merging, loop conversion, or reporter caching.">Runtime speed</button>
-            <button type="button" class="preset-btn" data-preset="max" aria-pressed="false" title="Editor cleanup plus careful asset/store cleanup. Value rewriting and field-shape changes stay off.">Maximum</button>
+            <button type="button" class="preset-btn" data-preset="max" aria-pressed="false" title="Editor cleanup plus careful asset/store cleanup and ZIP-friendly packing. Value rewriting and field-shape changes stay off.">Maximum</button>
             <span class="preset-custom" id="presetCustom" role="status" hidden>Custom</span>
           </div>
         </div>
@@ -114,6 +114,7 @@
             <label class="opt" title="Converts a repeat loop only when it starts with a counter initialized to zero, increments that counter by one as its first body block, has no other variable writes or opaque procedure calls, has no external script access or monitor for the counter, and the resulting JSON is smaller."><input type="checkbox" data-opt="counterLoopToForEach"><span>Convert safe counter loops to for-each</span></label>
             <label class="opt" title="Sets top-level script workspace coordinates to zero. This changes editor placement only, not execution."><input type="checkbox" data-opt="zeroTopLevelCoords"><span>Zero top-level block coordinates</span></label>
             <label class="opt" title="Deletes all block comments, including their text and placement. Keep off if comments contain documentation."><input type="checkbox" data-opt="stripComments"><span>Remove all comments (their text is lost)</span></label>
+            <label class="opt" title="Reorders project.json entries so similar blocks sit together and DEFLATE finds more repeats, and stores already-compressed media (PNG, JPEG, MP3 and similar) without deflating them again. Contents and behavior stay the same, but script order in the file changes, so test projects that depend on same-tick script ordering. Included in Maximum and Runtime speed."><input type="checkbox" data-opt="zipFriendly"><span>Pack .sb3 so ZIP shrinks it more</span></label>
           </fieldset>
 
           <fieldset class="opt-group">

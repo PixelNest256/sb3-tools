@@ -1969,6 +1969,68 @@ const untouchedNames = Object.keys((await JSZip.loadAsync(untouchedZip.finalByte
 check(untouchedNames.includes(assetIdDead + ".svg"),
   "asset files were pruned although removeDeadAssets is off");
 
+// zipFriendly packs already-compressed media STOREd and never lets the
+// reordered project.json deflate to more than the plain serialization.
+function zipEntryMethods(bytes) {
+  const buf = Buffer.from(bytes);
+  const out = {};
+  let off = 0;
+  while (off + 30 <= buf.length && buf.readUInt32LE(off) === 0x04034b50) {
+    const method = buf.readUInt16LE(off + 8);
+    const csize = buf.readUInt32LE(off + 18);
+    const nlen = buf.readUInt16LE(off + 26);
+    const elen = buf.readUInt16LE(off + 28);
+    const name = buf.subarray(off + 30, off + 30 + nlen).toString();
+    out[name] = method;
+    off = off + 30 + nlen + elen + csize;
+  }
+  return out;
+}
+check(new SB3.Options({}).zipFriendly === false,
+  "zipFriendly changed behavior without being requested");
+const pngBytes = new Uint8Array(4096);
+let rngState = 0x12345678;
+for (let i = 0; i < pngBytes.length; i++) {
+  rngState = (rngState + 0x6d2b79f5) | 0;
+  let t = Math.imul(rngState ^ (rngState >>> 15), rngState | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  pngBytes[i] = ((t ^ (t >>> 14)) >>> 0) & 0xff;
+}
+const pngName = "f".repeat(32) + ".png";
+const softPngName = "d".repeat(32) + ".png";
+const zipWithPng = new JSZip();
+zipWithPng.file("project.json", JSON.stringify(zipProject));
+zipWithPng.file(assetIdStage + ".svg", "<svg/>");
+zipWithPng.file(assetIdSprite + ".svg", "<svg/>");
+zipWithPng.file(pngName, pngBytes);
+zipWithPng.file(softPngName, new Uint8Array(4096));
+const zipWithPngBytes = await zipWithPng.generateAsync({ type: "uint8array" });
+const packedOn = await SB3.compressBuffer(zipWithPngBytes, "p.sb3",
+  new SB3.Options({ zipFriendly: true }), () => {});
+const packedOff = await SB3.compressBuffer(zipWithPngBytes, "p.sb3",
+  new SB3.Options({ zipFriendly: false }), () => {});
+const methodsOn = zipEntryMethods(packedOn.finalBytes);
+const methodsOff = zipEntryMethods(packedOff.finalBytes);
+check(methodsOn[pngName] === 0,
+  "zipFriendly did not STORE an already-compressed PNG entry");
+check(methodsOn[softPngName] === 8,
+  "zipFriendly stored a highly compressible entry although DEFLATE is smaller");
+check(methodsOff[pngName] === 8,
+  "zipFriendly off changed the plain DEFLATE packing");
+check(methodsOn["project.json"] === 8 && methodsOn[assetIdSprite + ".svg"] === 8,
+  "zipFriendly stopped deflating project.json or SVG entries");
+check(packedOn.stats.zip_entries_stored === 1,
+  "zipFriendly stats did not count the stored PNG entry");
+check(packedOn.finalBytes.length <= packedOff.finalBytes.length,
+  "zipFriendly output is larger than the plain repack");
+const jsonPacked = await SB3.compressBuffer(
+  new TextEncoder().encode(JSON.stringify(zipProject)), "p.json",
+  new SB3.Options({ zipFriendly: true }), () => {});
+const jsonOut = JSON.parse(new TextDecoder().decode(jsonPacked.finalBytes));
+check(jsonPacked.container === "json" && jsonOut.targets.length === 2 &&
+  jsonOut.targets[1].name === "Sprite1" && jsonOut.targets[1].costumes.length === 1,
+  "zipFriendly changed the project structure for .json output");
+
 // A monitor is tied to a store by id: another sprite's same-named local
 // variable must keep its own monitor.
 const monRun = SB3.compressProject(buildMiniProject([

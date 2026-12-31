@@ -39,7 +39,8 @@
     "propagateConstants", "reuseReporters", "stripComments", "compactWorkspace",
     "removeDeadAssets", "removeWriteOnly", "normalizeTypes", "stripNullFieldIds",
     "zeroTopLevelCoords", "compactMenuShadows",
-    "removeDuplicateAssignments", "removeEmptyIfs", "counterLoopToForEach", "aggressiveFoldConstants"
+    "removeDuplicateAssignments", "removeEmptyIfs", "counterLoopToForEach", "aggressiveFoldConstants",
+    "zipFriendly"
   ];
 
   // The full compressor has a second group of boolean media options.  The

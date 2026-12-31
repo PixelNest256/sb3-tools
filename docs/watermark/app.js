@@ -254,7 +254,8 @@
     normalizeTypes: "Normalize types",
     stripNullFieldIds: "Strip null field IDs",
     zeroTopLevelCoords: "Zero top-level coordinates",
-    compactMenuShadows: "Compact tested menu shadows"
+    compactMenuShadows: "Compact tested menu shadows",
+    zipFriendly: "ZIP-friendly packing"
   };
   var MEDIA_LABELS = {
     pngOptimize: "OxiPNG after palette",
@@ -296,7 +297,8 @@
     normalizeTypes: "型と表現を正規化",
     stripNullFieldIds: "null のフィールド ID を削除",
     zeroTopLevelCoords: "トップレベル座標を 0 に",
-    compactMenuShadows: "確認済みメニューシャドウを圧縮"
+    compactMenuShadows: "確認済みメニューシャドウを圧縮",
+    zipFriendly: "ZIP圧縮向け整形"
   };
   var MEDIA_LABELS_JA = {
     pngOptimize: "パレット後の OxiPNG",

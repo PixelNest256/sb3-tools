@@ -347,7 +347,8 @@
     counterLoopToForEach: false,
     normalizeTypes: false,
     stripNullFieldIds: false,
-    zeroTopLevelCoords: false
+    zeroTopLevelCoords: false,
+    zipFriendly: false
   };
 
   class Options {
@@ -392,7 +393,8 @@
         writeonly_vars_removed: 0, writeonly_lists_removed: 0,
         duplicate_assignments_removed: 0, empty_ifs_removed: 0,
         counter_repeats_converted: 0,
-        md5ext_removed: 0, numeric_strings_normalized: 0, meta_agent_cleared: 0
+        md5ext_removed: 0, numeric_strings_normalized: 0, meta_agent_cleared: 0,
+        zip_entries_stored: 0, zip_reorder_saved_bytes: 0
       };
       this.varMap = new Map();
       this.listMap = new Map();
@@ -6897,22 +6899,160 @@ const usedBcIds = new Set(sentIds);
     return { project, container, pjRaw, entries };
   }
 
-  async function packageSb3(entries, projectBytes, progress) {
+  // ------------------------------------------------------------------
+  // ZIP-friendly output (opt-in): make the .sb3 archive itself smaller.
+  //
+  // ZIP deflates every entry separately with a 32 KiB window, so
+  // project.json compresses better when similar chunks sit next to each
+  // other: group each target's id-keyed maps (blocks, variables, lists,
+  // broadcasts, comments) by their serialized value, and optionally
+  // canonicalize object key order so every block reads the same way.
+  // Which arrangement wins depends on the project, so each candidate is
+  // trial-deflated with JSZip (the same deflater used for packing) and
+  // the smallest result is kept; ties keep the plain serialization.
+  // Media that is already compressed (PNG/JPEG/MP3 and friends) is
+  // stored uncompressed instead of being deflated a second time, which
+  // only adds overhead.  Entry bytes are never changed: the Scratch VM
+  // resolves blocks and stores by id, so only their order in the file
+  // changes (hat/script start order may differ in race-sensitive
+  // projects, which is why this stays off by default).
+
+  const ZIP_ID_MAP_KEYS = ["blocks", "variables", "lists", "broadcasts", "comments"];
+  const ZIP_STORED_EXTENSIONS = new Set([
+    "png", "jpg", "jpeg", "gif", "webp", "avif",
+    "mp3", "ogg", "oga", "opus", "aac", "flac", "m4a", "mp4",
+    "zip", "gz", "bz2", "xz", "7z", "br", "woff", "woff2"
+  ]);
+
+  function zipEntryExtension(name) {
+    const match = /\.([0-9a-z]+)$/i.exec(String(name || ""));
+    return match ? match[1].toLowerCase() : "";
+  }
+
+  function sortedKeysCopy(value) {
+    if (isArr(value)) return value.map(sortedKeysCopy);
+    if (isDict(value)) {
+      const out = {};
+      for (const key of Object.keys(value).sort()) out[key] = sortedKeysCopy(value[key]);
+      return out;
+    }
+    return value;
+  }
+
+  // Reorder a cloned project's id-keyed maps so entries whose JSON text
+  // is alike become neighbours in the file.  Mutates the clone.
+  function reorderZipIdMaps(project) {
+    if (!isDict(project) || !isArr(project.targets)) return;
+    for (const tgt of project.targets) {
+      if (!isDict(tgt)) continue;
+      for (const key of ZIP_ID_MAP_KEYS) {
+        const map = tgt[key];
+        if (!isDict(map)) continue;
+        const decorated = Object.entries(map).map(([id, value]) => ({
+          id, value, text: JSON.stringify(value) || ""
+        }));
+        if (decorated.length < 2) continue;
+        decorated.sort((a, b) =>
+          a.text < b.text ? -1 : a.text > b.text ? 1
+            : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+        const out = {};
+        for (const entry of decorated) out[entry.id] = entry.value;
+        tgt[key] = out;
+      }
+    }
+  }
+
+  function zipCandidateTexts(project) {
+    const plain = JSON.stringify(project);
+    const texts = [plain];
+    const reordered = JSON.parse(plain);
+    reorderZipIdMaps(reordered);
+    texts.push(JSON.stringify(reordered));
+    const sorted = sortedKeysCopy(JSON.parse(plain));
+    reorderZipIdMaps(sorted);
+    texts.push(JSON.stringify(sorted));
+    return texts.filter((text, i) => texts.indexOf(text) === i);
+  }
+
+  // Byte length of a one-entry archive holding `bytes` as project.json.
+  // The entry name and raw length are identical for every candidate, so
+  // the header overhead cancels out and lengths compare directly.
+  async function deflatedZipSize(bytes) {
+    const zip = new JSZipLib();
+    zip.file("project.json", bytes, { binary: true });
+    const out = await zip.generateAsync({
+      type: "uint8array",
+      compression: "DEFLATE",
+      compressionOptions: { level: 9 }
+    });
+    return out.length;
+  }
+
+  async function dumpsForZip(project, progress) {
+    const report = typeof progress === "function" ? progress : () => {};
+    const encoder = new TextEncoder();
+    const candidates = zipCandidateTexts(project).map((text) => encoder.encode(text));
+    if (candidates.length < 2 || !JSZipLib) return { bytes: candidates[0], savedBytes: 0 };
+    report("serialize", 0.65, "Trying ZIP-friendly orderings...");
+    let best = 0;
+    let bestSize = Infinity;
+    let plainSize = 0;
+    for (let i = 0; i < candidates.length; i++) {
+      const size = await deflatedZipSize(candidates[i]);
+      if (i === 0) plainSize = size;
+      if (size < bestSize) { bestSize = size; best = i; }
+    }
+    report("serialize", 0.9, "ZIP-friendly ordering chosen");
+    return { bytes: candidates[best], savedBytes: Math.max(0, plainSize - bestSize) };
+  }
+
+  async function packageSb3(entries, projectBytes, progress, zipFriendly) {
     const zip = new (getJSZip())();
     const total = entries.length + 1;
+    let storedEntries = 0;
+    // Entries small enough to trial-deflate are stored only when the
+    // trial actually wins; larger already-compressed media fall back to
+    // the extension heuristic so packing stays fast on big projects.
+    let trialBudget = 8 * 1024 * 1024;
     for (let i = 0; i < entries.length; i++) {
       const entry = entries[i];
-      zip.file(entry.name, entry.data, { binary: true });
+      const fileOptions = { binary: true };
+      if (zipFriendly && ZIP_STORED_EXTENSIONS.has(zipEntryExtension(entry.name))) {
+        let store = true;
+        const dataLength = entry.data && entry.data.length ? entry.data.length : 0;
+        if (dataLength <= 2 * 1024 * 1024 && trialBudget >= dataLength) {
+          trialBudget -= dataLength;
+          const sizes = [];
+          for (const compression of ["STORE", "DEFLATE"]) {
+            const trial = new (getJSZip())();
+            trial.file(entry.name, entry.data, {
+              binary: true, compression, compressionOptions: { level: 9 }
+            });
+            const out = await trial.generateAsync({
+              type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 9 }
+            });
+            sizes.push(out.length);
+          }
+          store = sizes[0] <= sizes[1];
+        }
+        if (store) {
+          fileOptions.compression = "STORE";
+          storedEntries += 1;
+        }
+      }
+      zip.file(entry.name, entry.data, fileOptions);
       progress("package", i / total, "Repacking .sb3...");
     }
-    zip.file("project.json", projectBytes, { binary: true });
+    zip.file("project.json", projectBytes, {
+      binary: true, compression: "DEFLATE", compressionOptions: { level: 9 }
+    });
     const out = await zip.generateAsync({
       type: "uint8array",
       compression: "DEFLATE",
       compressionOptions: { level: 9 }
     });
     progress("package", 1.0, "Repack complete");
-    return out;
+    return { bytes: out, storedEntries };
   }
 
   function dumpsCompact(project) {
@@ -7012,11 +7152,21 @@ const usedBcIds = new Set(sentIds);
     }
 
     report("serialize", 0.5, "Serializing JSON...");
-    const outBytes = dumpsCompact(project);
+    let outBytes;
+    if (comp.options.zipFriendly) {
+      const prepared = await dumpsForZip(project, report);
+      outBytes = prepared.bytes;
+      comp.stats.zip_reorder_saved_bytes = prepared.savedBytes;
+    } else {
+      outBytes = dumpsCompact(project);
+    }
     report("serialize", 1.0, `JSON serialized (${humanSize(outBytes.length)})`);
-    const finalBytes = loaded.container === "sb3"
-      ? await packageSb3(entries, outBytes, report)
-      : outBytes;
+    let finalBytes = outBytes;
+    if (loaded.container === "sb3") {
+      const packed = await packageSb3(entries, outBytes, report, comp.options.zipFriendly);
+      finalBytes = packed.bytes;
+      comp.stats.zip_entries_stored = packed.storedEntries;
+    }
     const origJson = loaded.pjRaw.length;
     const newJson = outBytes.length;
     return {
