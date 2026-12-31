@@ -24,33 +24,11 @@
 </head>
 <body>
 
-<header class="topbar">
-  <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="sidebar" aria-label="メニューを開く"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
-  <a class="brand-home topbar-brand" href="../" aria-label="SB3 Tools — ホーム"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SB3 Tools</span></a>
-  <div class="topbar-actions">
-    <a class="lang-link" href="../" hreflang="en" lang="en">English</a>
-    <div class="theme-switch" role="group" aria-label="配色">
-        <button type="button" data-theme-set="light">ライト</button>
-        <button type="button" data-theme-set="dark">ダーク</button>
-      </div>
-  </div>
-</header>
-<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+<div class="theme-switch theme-switch--floating" role="group" aria-label="配色">
+  <button type="button" data-theme-set="light" aria-label="ライト" title="ライト"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+  <button type="button" data-theme-set="dark" aria-label="ダーク" title="ダーク"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
 <div class="shell">
-<aside class="sidebar" id="sidebar">
-  
-  <nav class="side-nav" aria-label="メニュー">
-      <a class="side-link" href="../" aria-current="page"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>ホーム</a>
-      <a class="side-link" href="../sb3/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="m9.5 12-2.5 2.5 2.5 2.5"/><path d="m14.5 12 2.5 2.5-2.5 2.5"/></svg></span>project.json Compressor</a>
-      <a class="side-link" href="../media/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>SB3 Media Compressor</a>
-      <a class="side-link" href="../full/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span>SB3 Full Compressor</a>
-      <a class="side-link" href="../analyzer/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-6"/><path d="M12 20V5"/><path d="M17 20v-9"/></svg></span>SB3 Analyzer</a>
-      <a class="side-link" href="../repair/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>SB3 Repair</a>
-      <a class="side-link" href="../watermark/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.8 4.2 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.2-6.8 6-11z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></span>SB3 Watermark Checker</a>
-      <a class="side-link" href="../text/ja/"><span class="side-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h6"/></svg></span>テキスト変換</a>
-    </nav>
-  
-</aside>
 <div class="sheet">
   
 
@@ -108,7 +86,7 @@
   </main>
 
   <footer class="footer">
-    <p><strong>SB3 Tools</strong> · すべてブラウザ内で処理され、ファイルは送信されません。</p>
+    <a class="lang-link" href="../" hreflang="en" lang="en">English</a>
     <p class="footer-links">
       <a class="footer-feedback" href="https://scratch.mit.edu/projects/1395313805/" rel="noopener" title="Scratch でコメント・フィードバックできます">フィードバック ↗</a>
       <span aria-hidden="true">/</span>
@@ -142,6 +120,5 @@
   apply(current(), false);
 })();
 </script>
-<script src="../sidebar.js"></script>
 </body>
 </html>

@@ -126,7 +126,7 @@ code {
   width: 100%;
   max-width: 1160px;
   margin-inline: auto;
-  padding: 76px 40px 48px;
+  padding: 28px 40px 48px;
 }
 
 /* ---------------------------------------------------------- masthead */
@@ -975,8 +975,6 @@ h1 {
   justify-content: space-between;
   gap: 8px 24px;
   margin-top: 48px;
-  padding-top: 12px;
-  border-top: 1px solid var(--ink);
   font-family: var(--mono);
   font-size: 11px;
   line-height: 1.6;
@@ -1119,7 +1117,7 @@ html[lang="ja"] .footer { font-size: 11px; line-height: 1.7; }
 }
 
 @media (max-width: 700px) {
-  .sheet { padding: 0 17px 34px; }
+  .sheet { padding: 20px 17px 34px; }
   .masthead { padding-top: 14px; }
   .brand-sub { display: none; }
   .masthead-links { gap: 11px; }
@@ -1155,7 +1153,7 @@ html[lang="ja"] .footer { font-size: 11px; line-height: 1.7; }
   }
 }
 
-/* ------------------------------------------------------------ sidebar drawer */
+/* ------------------------------------------------------------ floating theme switch */
 
 .shell {
   min-height: 100vh;
@@ -1171,195 +1169,66 @@ html[lang="ja"] .footer { font-size: 11px; line-height: 1.7; }
 
 .sheet > .footer { margin-top: auto; }
 
-.topbar {
+.skip-link { z-index: 80; }
+.skip-link:focus { left: 16px; }
+
+/* SB3 Tools brand at the top-left of tool pages. */
+.page-brand {
+  align-self: flex-start;
+  margin-bottom: 10px;
+}
+
+.page-brand .brand-name { font-size: 17px; line-height: 1.25; }
+
+/* Icon-only theme switch, kept at the top-right of the viewport. */
+.theme-switch--floating {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 16px;
+  right: 16px;
   z-index: 70;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 56px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--rule-light);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   background: var(--surface);
 }
 
-.topbar .sidebar-toggle {
-  position: static;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  flex-direction: column;
+.theme-switch--floating button {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--surface);
-  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
 }
 
-.sidebar-toggle span {
+.theme-switch--floating button:hover { background: var(--rule-light); }
+
+.theme-switch--floating button svg {
   display: block;
   width: 18px;
-  height: 2px;
-  background: var(--ink);
+  height: 18px;
 }
 
-.sidebar-toggle:hover { border-color: var(--ink-soft); }
-
-.topbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
+/* Show only the opposite-theme button, so the switch is a single square
+   icon button; both buttons stay in the DOM for the existing
+   data-theme-set handlers (aria-pressed and persistence). */
+:root[data-theme="light"] .theme-switch--floating button[data-theme-set="light"],
+:root[data-theme="dark"] .theme-switch--floating button[data-theme-set="dark"] {
+  display: none;
 }
 
-.topbar-brand .brand-name {
-  font-size: 17px;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.footer .lang-link {
   color: var(--ink);
-}
-
-.topbar-actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 12px;
-}
-
-.topbar-actions .theme-switch { border-radius: 8px; flex: none; }
-.topbar-actions .theme-switch button { white-space: nowrap; }
-
-.topbar-actions .lang-link {
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--rule);
-  color: var(--ink-soft);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.topbar-actions .lang-link:hover { color: var(--ink); border-color: var(--ink-soft); }
-
-.topbar-actions .source-link {
-  color: var(--ink-soft);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.topbar-actions .source-link:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.skip-link { z-index: 80; }
-.skip-link:focus { left: 64px; }
-
-.sidebar {
-  position: fixed;
-  top: 56px;
-  left: 0;
-  bottom: 0;
-  width: min(280px, 86vw);
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 24px 16px 20px;
-  border-right: 1px solid var(--rule-light);
-  background: var(--paper-2);
-  box-shadow: 0 4px 24px rgba(27, 27, 26, 0.18);
-  transform: translateX(-104%);
-  visibility: hidden;
-  transition: transform 220ms ease, visibility 0s 220ms;
-  overflow-y: auto;
-}
-
-.sidebar-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgba(27, 27, 26, 0.38);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 200ms ease;
-}
-
-body.sidebar-open { overflow: hidden; }
-body.sidebar-open .sidebar {
-  transform: none;
-  visibility: visible;
-  transition: transform 220ms ease;
-}
-body.sidebar-open .sidebar-backdrop { opacity: 1; pointer-events: auto; }
-
-.side-link-icon {
-  flex: none;
-  display: inline-flex;
-  width: 20px;
-  height: 20px;
-}
-
-.side-link-icon svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.side-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.side-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  padding: 7px 12px;
-  border-radius: 8px;
-  color: var(--ink-soft);
-  text-decoration: none;
-  font-size: 14px;
-  line-height: 1.35;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.side-link:hover { background: var(--rule-light); color: var(--ink); }
-
-.side-link[aria-current="page"] {
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 600;
-}
-
-.side-link[aria-current="page"]:hover { background: var(--ink); color: var(--paper); }
-
-.side-nav .side-link:first-of-type { margin-bottom: 12px; }
+.footer .lang-link:hover { color: var(--signal-dark); }
 
 @media (max-width: 700px) {
-  .topbar { gap: 10px; padding: 0 12px; }
-  .topbar-actions { gap: 10px; }
-  .topbar-actions .source-link { display: none; }
-  .topbar-brand .brand-name { font-size: 16px; }
-  .sheet { padding: 68px 16px 32px; }
+  .theme-switch--floating { top: 12px; right: 12px; }
+  .sheet { padding: 20px 16px 32px; }
 }
 
 
