@@ -11,7 +11,7 @@
 
 [Open the website](https://pixelnest256.github.io/sb3-tools/) · [日本語](README.ja.md) · [MIT License](LICENSE)
 
-> Local projects are processed in your browser. The Watermark Checker can also inspect public Scratch projects by ID or URL; that feature retrieves public project data through a public proxy.
+> Local projects are processed in your browser. The Watermark Checker, Text Converter, and Analyzer can also load public Scratch projects by ID or URL; those features retrieve public project data through a public proxy.
 
 ## Tools
 
@@ -20,7 +20,7 @@
 | **Project Compressor** | Optimizes `project.json` while preserving Scratch-compatible structure. Media files are copied unchanged. | [Open](https://pixelnest256.github.io/sb3-tools/sb3/) |
 | **Media Compressor** | Optimizes costumes and sounds: PNG, JPEG, SVG, WAV, and MP3. | [Open](https://pixelnest256.github.io/sb3-tools/media/) |
 | **Full Compressor** | Combines project-data and media compression in one workflow. | [Open](https://pixelnest256.github.io/sb3-tools/full/) |
-| **Analyzer** | Reports project JSON size, media usage, assets, and block counts. Does not modify the project. | [Open](https://pixelnest256.github.io/sb3-tools/analyzer/) |
+| **Analyzer** | Reports project JSON size, per-sprite media and block counts as donut charts, internal IDs (up to 100 per kind) with a hedged "likely origin" guess from ID style, and Scratch-limit warnings. Reads a local `.sb3` or a public Scratch project by ID/URL. Does not modify the project. | [Open](https://pixelnest256.github.io/sb3-tools/analyzer/) |
 | **Repair** | Validates and attempts to recover damaged SB3 archives, project JSON, block references, stores, and asset metadata. | [Open](https://pixelnest256.github.io/sb3-tools/repair/) |
 | **Watermark Checker** | Reads watermark metadata from SVG costumes in a local project or a public Scratch project. | [Open](https://pixelnest256.github.io/sb3-tools/watermark/) |
 | **Text Converter** | Converts a local `.sb3` or a public Scratch project into one Markdown document (Leopard JavaScript plus asset/variable inventories) for an LLM to read. | [Open](https://pixelnest256.github.io/sb3-tools/text/) |
@@ -137,6 +137,7 @@ node build/check/preset-invariants.mjs
 node build/check/repair-invariants.mjs
 node build/check/watermark-invariants.mjs
 node build/check/text-invariants.mjs
+node build/check/analyzer-invariants.mjs
 node build/check/goboscript-rules.mjs
 ```
 

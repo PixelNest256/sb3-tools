@@ -63,17 +63,17 @@
       <section class="intro" aria-labelledby="page-title">
         <h1 id="page-title">See where the bytes go.</h1>
         <p class="lead">
-          Reads an <code>.sb3</code> and reports its <code>project.json</code>
-          size, how much media each sprite uses, and how many blocks each sprite
-          has — with warnings against Scratch's upload limits. Nothing is
-          uploaded.
+          Reads an <code>.sb3</code> — or a public Scratch project by ID or
+          URL — and shows its <code>project.json</code> size, media and block
+          counts per sprite as charts, its internal IDs, and warnings against
+          Scratch's upload limits. Local files are never uploaded.
         </p>
       </section>
 
       <section class="panel input-panel" aria-labelledby="input-title">
         <div class="panel-head">
           <h2 id="input-title">Input</h2>
-          <span class="panel-meta">.sb3</span>
+          <span class="panel-meta">.sb3 · ID</span>
         </div>
         <div id="dropzone" class="dropzone" role="button" tabindex="0"
              aria-describedby="drop-hint" aria-label="Choose an .sb3 file">
@@ -93,6 +93,17 @@
           </div>
           <button type="button" id="clearBtn" class="text-btn">Remove</button>
         </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch project ID or URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" inputmode="numeric" spellcheck="false"
+                   placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">Fetch and analyze</button>
+          </div>
+          <p class="hint" id="idHint">Public Scratch projects only. The project is downloaded from Scratch; your files are not uploaded.</p>
+        </form>
+        <p class="input-error" id="inputError" role="alert" hidden></p>
       </section>
 
       <div id="report" hidden>
@@ -111,20 +122,7 @@
             <span class="head-rule" aria-hidden="true"></span>
             <span class="panel-meta">bytes · count</span>
           </div>
-          <div class="tbl-scroll">
-            <table class="dtbl">
-              <thead>
-                <tr>
-                  <th scope="col">Sprite</th>
-                  <th scope="col" class="num">Assets</th>
-                  <th scope="col" class="num">Bytes</th>
-                  <th scope="col">Bytes share</th>
-                  <th scope="col">Count share</th>
-                </tr>
-              </thead>
-              <tbody id="mediaTbody"></tbody>
-            </table>
-          </div>
+          <div id="mediaCharts"></div>
         </section>
 
         <section class="report" aria-labelledby="blocks-title">
@@ -133,48 +131,18 @@
             <span class="head-rule" aria-hidden="true"></span>
             <span class="panel-meta">count</span>
           </div>
-          <div class="tbl-scroll">
-            <table class="dtbl">
-              <thead>
-                <tr>
-                  <th scope="col">Sprite</th>
-                  <th scope="col" class="num">Blocks</th>
-                  <th scope="col">Share</th>
-                </tr>
-              </thead>
-              <tbody id="blocksTbody"></tbody>
-            </table>
-          </div>
+          <div id="blocksChart"></div>
         </section>
 
-        <section class="report" aria-labelledby="assets-title">
+        <section class="report" id="idsSection" hidden aria-labelledby="ids-title">
           <div class="panel-head">
-            <h2 id="assets-title">Largest assets</h2>
+            <h2 id="ids-title">Internal IDs</h2>
             <span class="head-rule" aria-hidden="true"></span>
-            <span class="panel-meta">top 12</span>
+            <span class="panel-meta">first 100 per kind</span>
           </div>
-          <div class="tbl-scroll">
-            <table class="dtbl">
-              <thead>
-                <tr>
-                  <th scope="col">File</th>
-                  <th scope="col">Owner</th>
-                  <th scope="col" class="num">Kind</th>
-                  <th scope="col" class="num">Size</th>
-                </tr>
-              </thead>
-              <tbody id="assetsTbody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="report" id="unusedSection" hidden aria-labelledby="unused-title">
-          <div class="panel-head">
-            <h2 id="unused-title">Unused files</h2>
-            <span class="head-rule" aria-hidden="true"></span>
-          </div>
-          <p class="limit-note" id="unusedNote"></p>
-          <div class="filelist" id="unusedBox"></div>
+          <p class="limit-note">Block, variable, list, broadcast, argument, monitor, and comment IDs stored in project.json.</p>
+          <p class="idstyle-note" id="idStyleNote"></p>
+          <div id="idsBox"></div>
         </section>
       </div>
     </div>
@@ -206,6 +174,11 @@
           <span class="label">status</span>
           <span class="status-value" id="statusValue">—</span>
           <span class="tag" id="statusTag" hidden></span>
+        </div>
+
+        <div class="status-row">
+          <span class="label">ID style</span>
+          <span class="status-value" id="idStyleValue">—</span>
         </div>
 
         <p class="limit-note">Scratch upload limits: project.json 5 MB, each asset 10 MB.</p>

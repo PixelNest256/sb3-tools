@@ -11,7 +11,7 @@
 
 [ウェブサイトを開く](https://pixelnest256.github.io/sb3-tools/ja/) · [English](README.md) · [MIT License](LICENSE)
 
-> ローカルのプロジェクトはブラウザ内で処理します。透かしチェッカーは公開 Scratch プロジェクトの ID / URL にも対応しており、この機能では公開プロキシ経由で Scratch からデータを取得します。
+> ローカルのプロジェクトはブラウザ内で処理します。透かしチェッカー・テキスト変換・アナライザーは公開 Scratch プロジェクトの ID / URL にも対応しており、これらの機能では公開プロキシ経由で Scratch からデータを取得します。
 
 ## ツール一覧
 
@@ -20,7 +20,7 @@
 | **Project Compressor** | `project.json` を最適化します。Scratch 互換の構造を保ち、メディアはそのままコピーします。 | [開く](https://pixelnest256.github.io/sb3-tools/sb3/ja/) |
 | **Media Compressor** | PNG・JPEG・SVG・WAV・MP3 のコスチュームや音声を最適化します。 | [開く](https://pixelnest256.github.io/sb3-tools/media/ja/) |
 | **Full Compressor** | プロジェクトデータとメディアの圧縮をまとめて実行します。 | [開く](https://pixelnest256.github.io/sb3-tools/full/ja/) |
-| **Analyzer** | プロジェクト JSON のサイズ、メディア、アセット、ブロック数を分析します。プロジェクトは変更しません。 | [開く](https://pixelnest256.github.io/sb3-tools/analyzer/ja/) |
+| **Analyzer** | プロジェクト JSON のサイズ、スプライト別のメディア・ブロック数を円グラフで、内部ID（種類ごとに最大100件）とID形式からの「作られた可能性」の推定文、Scratch 上限の警告を表示します。ローカル `.sb3` または公開 Scratch プロジェクト（ID / URL）を読めます。プロジェクトは変更しません。 | [開く](https://pixelnest256.github.io/sb3-tools/analyzer/ja/) |
 | **Repair** | 破損した SB3、JSON、ブロック参照、ストア、アセット情報などを検証し、可能な範囲で修復します。 | [開く](https://pixelnest256.github.io/sb3-tools/repair/ja/) |
 | **Watermark Checker** | ローカルまたは公開 Scratch プロジェクトの SVG コスチュームから透かし情報を読み取ります。 | [開く](https://pixelnest256.github.io/sb3-tools/watermark/ja/) |
 | **Text Converter** | ローカル `.sb3` または公開 Scratch プロジェクトを、LLM が読める1つの Markdown ドキュメント（Leopard の JavaScript＋アセット・変数一覧）に変換します。 | [開く](https://pixelnest256.github.io/sb3-tools/text/ja/) |
@@ -137,6 +137,7 @@ node build/check/preset-invariants.mjs
 node build/check/repair-invariants.mjs
 node build/check/watermark-invariants.mjs
 node build/check/text-invariants.mjs
+node build/check/analyzer-invariants.mjs
 node build/check/goboscript-rules.mjs
 ```
 

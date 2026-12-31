@@ -63,16 +63,17 @@
       <section class="intro" aria-labelledby="page-title">
         <h1 id="page-title">容量の行き先を見る。</h1>
         <p class="lead">
-          <code>.sb3</code> を読み込み、<code>project.json</code> のサイズ、
-          スプライトごとのメディア容量、スプライトごとのブロック数を表示します。
-          Scratch のアップロード上限に対する警告付き。アップロードはありません。
+          <code>.sb3</code>（または公開 Scratch プロジェクトの ID / URL）を読み込み、
+          <code>project.json</code> のサイズ、スプライトごとのメディア容量とブロック数を
+          グラフで、内部 ID を一覧で表示します。Scratch のアップロード上限に対する警告付き。
+          ローカルファイルのアップロードはありません。
         </p>
       </section>
 
       <section class="panel input-panel" aria-labelledby="input-title">
         <div class="panel-head">
           <h2 id="input-title">入力</h2>
-          <span class="panel-meta">.sb3</span>
+          <span class="panel-meta">.sb3 · ID</span>
         </div>
         <div id="dropzone" class="dropzone" role="button" tabindex="0"
              aria-describedby="drop-hint" aria-label=".sb3 を選択">
@@ -92,6 +93,17 @@
           </div>
           <button type="button" id="clearBtn" class="text-btn">削除</button>
         </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch プロジェクト ID または URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" inputmode="numeric" spellcheck="false"
+                   placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">取得して解析</button>
+          </div>
+          <p class="hint" id="idHint">公開 Scratch プロジェクトのみ対応します。プロジェクトは Scratch からダウンロードされ、あなたのファイルが送信されることはありません。</p>
+        </form>
+        <p class="input-error" id="inputError" role="alert" hidden></p>
       </section>
 
       <div id="report" hidden>
@@ -110,20 +122,7 @@
             <span class="head-rule" aria-hidden="true"></span>
             <span class="panel-meta">容量 · 個数</span>
           </div>
-          <div class="tbl-scroll">
-            <table class="dtbl">
-              <thead>
-                <tr>
-                  <th scope="col">スプライト</th>
-                  <th scope="col" class="num">アセット数</th>
-                  <th scope="col" class="num">容量</th>
-                  <th scope="col">容量の割合</th>
-                  <th scope="col">個数の割合</th>
-                </tr>
-              </thead>
-              <tbody id="mediaTbody"></tbody>
-            </table>
-          </div>
+          <div id="mediaCharts"></div>
         </section>
 
         <section class="report" aria-labelledby="blocks-title">
@@ -132,48 +131,18 @@
             <span class="head-rule" aria-hidden="true"></span>
             <span class="panel-meta">個数</span>
           </div>
-          <div class="tbl-scroll">
-            <table class="dtbl">
-              <thead>
-                <tr>
-                  <th scope="col">スプライト</th>
-                  <th scope="col" class="num">ブロック数</th>
-                  <th scope="col">割合</th>
-                </tr>
-              </thead>
-              <tbody id="blocksTbody"></tbody>
-            </table>
-          </div>
+          <div id="blocksChart"></div>
         </section>
 
-        <section class="report" aria-labelledby="assets-title">
+        <section class="report" id="idsSection" hidden aria-labelledby="ids-title">
           <div class="panel-head">
-            <h2 id="assets-title">大きいアセット</h2>
+            <h2 id="ids-title">内部ID</h2>
             <span class="head-rule" aria-hidden="true"></span>
-            <span class="panel-meta">上位12件</span>
+            <span class="panel-meta">種類ごとに最大100件</span>
           </div>
-          <div class="tbl-scroll">
-            <table class="dtbl">
-              <thead>
-                <tr>
-                  <th scope="col">ファイル</th>
-                  <th scope="col">所有</th>
-                  <th scope="col" class="num">種類</th>
-                  <th scope="col" class="num">サイズ</th>
-                </tr>
-              </thead>
-              <tbody id="assetsTbody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="report" id="unusedSection" hidden aria-labelledby="unused-title">
-          <div class="panel-head">
-            <h2 id="unused-title">未使用ファイル</h2>
-            <span class="head-rule" aria-hidden="true"></span>
-          </div>
-          <p class="limit-note" id="unusedNote"></p>
-          <div class="filelist" id="unusedBox"></div>
+          <p class="limit-note">project.json に格納されているブロック・変数・リスト・放送・引数・モニター・コメントの ID です。</p>
+          <p class="idstyle-note" id="idStyleNote"></p>
+          <div id="idsBox"></div>
         </section>
       </div>
     </div>
@@ -205,6 +174,11 @@
           <span class="label">状態</span>
           <span class="status-value" id="statusValue">—</span>
           <span class="tag" id="statusTag" hidden></span>
+        </div>
+
+        <div class="status-row">
+          <span class="label">ID形式</span>
+          <span class="status-value" id="idStyleValue">—</span>
         </div>
 
         <p class="limit-note">Scratch の上限: project.json は 5 MB、アセット1件あたり 10 MB。</p>
