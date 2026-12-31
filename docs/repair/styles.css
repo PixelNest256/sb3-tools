@@ -1777,3 +1777,7 @@ html[lang="ja"] .repair-main h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); }
 
 
 
+
+/* Keep the footer well clear of the content above it (the shared sheet
+   otherwise lets this margin collapse to zero on tall pages). */
+.sheet > .footer { margin-top: 120px; }

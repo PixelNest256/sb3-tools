@@ -1650,3 +1650,7 @@ html[lang="ja"] .footer { font-size: 11px; line-height: 1.7; }
 
 
 
+
+/* Keep the footer well clear of the content above it (the shared sheet
+   otherwise lets this margin collapse to zero on tall pages). */
+.sheet > .footer { margin-top: 120px; }
