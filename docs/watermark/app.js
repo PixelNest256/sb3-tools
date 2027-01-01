@@ -877,7 +877,7 @@
   ];
   var SCRATCH_PROJECT = "https://projects.scratch.mit.edu/";
   var FETCH_TIMEOUT = 60000;
-  var ASSET_CONCURRENCY = 6;
+  var ASSET_CONCURRENCY = 32;
 
   function parseProjectId(value) {
     var text = String(value || "").trim();

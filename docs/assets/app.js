@@ -111,7 +111,7 @@
   var L = STRINGS[LANG];
   var $ = function (id) { return document.getElementById(id); };
   var THEME_KEY = "sb3-assets-theme-v1";
-  var ASSET_CONCURRENCY = 6;
+  var ASSET_CONCURRENCY = 32;
   var FETCH_TIMEOUT = 60000;
 
   var state = {

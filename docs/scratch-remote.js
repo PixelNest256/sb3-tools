@@ -19,7 +19,7 @@
   var PROJECT_HOST = "https://projects.scratch.mit.edu/";
   var ASSET_HOST = "https://assets.scratch.mit.edu/internalapi/asset/";
   var FETCH_TIMEOUT = 60000;
-  var ASSET_CONCURRENCY = 6;
+  var ASSET_CONCURRENCY = 32;
 
   var LANG = /^ja\b/i.test(document.documentElement.lang || "") ? "ja" : "en";
 
