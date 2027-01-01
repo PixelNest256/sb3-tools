@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB3 Script Image Exporter — Scratch スクリプトを画像で書き出し</title>
+<meta name="description" content="Scratch / TurboWarp の .sb3 内のすべてのスクリプトを、Scratch エディタと同じ見た目のブロック画像（SVG / PNG / JPEG）として ZIP にまとめて書き出します。アップロードはありません。">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='5' y='7' width='22' height='7' rx='3.5' fill='%234C97FF'/%3E%3Crect x='5' y='17' width='18' height='7' rx='3.5' fill='%23FFAB19'/%3E%3C/svg%3E">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("sb3-scripts-theme-v1"); } catch (e) {}
+  var dark = saved ? saved === "dark"
+    : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
+})();
+</script>
+<link rel="stylesheet" href="../styles.css">
+<style>
+.opt-group-title { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+.opt-group-title:first-child { margin-top: 0; }
+.opt-disabled { opacity: .45; }
+.opt-disabled label, .opt-disabled input { cursor: not-allowed; }
+.scale-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
+.scale-row input[type="number"] { width: 84px; }
+.inline-note { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">スクリプト画像書き出しへ移動</a>
+
+<div class="theme-switch theme-switch--floating" role="group" aria-label="配色">
+  <button type="button" data-theme-set="light" aria-label="ライト" title="ライト"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+  <button type="button" data-theme-set="dark" aria-label="ダーク" title="ダーク"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
+<div class="shell">
+<div class="sheet">
+  <a class="brand-home page-brand" href="../../ja/" aria-label="SB3 Tools — ホーム"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SB3 Tools</span></a>
+
+  <main id="main" class="analyzer-layout assets-main">
+    <div class="analyzer-main">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">すべてのスクリプトを、<br>画像で書き出す。</h1>
+        <p class="lead">
+          Scratch / TurboWarp の <code>.sb3</code> 内のスクリプトを、Scratch エディタと
+          同じ見た目のブロック画像として書き出し、ZIP にまとめます。ローカルの
+          <code>.sb3</code> を開くか、公開 Scratch プロジェクトの ID / URL を入力してください。
+          ローカルファイルが送信されることはありません。
+        </p>
+      </section>
+
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-head">
+          <h2 id="input-title">入力</h2>
+          <span class="panel-meta">.sb3 · ID</span>
+        </div>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0"
+             aria-describedby="drop-hint" aria-label=".sb3 を選択">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+          <span class="drop-glyph" aria-hidden="true">.sb3</span>
+          <p class="drop-title">ここにプロジェクトをドロップ</p>
+          <p class="drop-hint" id="drop-hint">または <span class="linkish">ファイルを選択</span> してください</p>
+        </div>
+        <input type="file" id="fileInput" class="visually-hidden" accept=".sb3,application/zip">
+        <div id="fileRow" class="file-row" hidden>
+          <div class="file-meta">
+            <span class="file-name" id="fileName">project.sb3</span>
+            <span class="file-size" id="fileSize">—</span>
+          </div>
+          <button type="button" id="clearBtn" class="text-btn">削除</button>
+        </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch プロジェクト ID / URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">プロジェクトを読み込む</button>
+          </div>
+          <p class="hint" id="idHint">公開 Scratch プロジェクトのみ対応です。プロジェクトは Scratch からダウンロードされますが、ローカルファイルは送信されません。</p>
+        </form>
+        <p class="input-error" id="inputError" role="alert" hidden></p>
+      </section>
+
+      <section class="options-panel" id="optionsPanel" aria-labelledby="options-title" hidden>
+        <div class="panel-head">
+          <h2 id="options-title">書き出し設定</h2>
+          <span class="panel-meta">options</span>
+        </div>
+        <div class="opt-list">
+          <p class="opt-group-title">ブロックの言語</p>
+          <div class="opt">
+            <input type="radio" name="outlang" id="langJa" value="ja" checked>
+            <label for="langJa">日本語</label>
+            <p class="opt-note">ブロックは日本語エディタと同じ表記になります。</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="outlang" id="langEn" value="en">
+            <label for="langEn">English</label>
+            <p class="opt-note">ブロックは英語エディタと同じ表記になります。</p>
+          </div>
+
+          <p class="opt-group-title">出力形式</p>
+          <div class="opt">
+            <input type="radio" name="format" id="fmtSvg" value="svg" checked>
+            <label for="fmtSvg">SVG</label>
+            <p class="opt-note">ベクター画像です。どのサイズでも鮮明で、シンプルなスクリプトでは軽量です。</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="format" id="fmtPng" value="png">
+            <label for="fmtPng">PNG</label>
+            <p class="opt-note">透過対応のラスター画像です。共有に向いています。</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="format" id="fmtJpeg" value="jpeg">
+            <label for="fmtJpeg">JPEG</label>
+            <p class="opt-note">白背景のラスター画像です。ブロック画像には PNG の方が向いています。</p>
+          </div>
+
+          <p class="opt-group-title">画像の単位</p>
+          <div class="opt">
+            <input type="radio" name="scope" id="scopeScript" value="script" checked>
+            <label for="scopeScript">スクリプトごと</label>
+            <p class="opt-note">1スクリプトにつき1枚の画像を出力します。ファイル名には番号が付きます。</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="scope" id="scopeSprite" value="sprite">
+            <label for="scopeSprite">スプライトごと</label>
+            <p class="opt-note">1スプライトにつき1枚の画像に、そのスプライトの全スクリプトをまとめます。ファイル名はスプライト名になります。</p>
+          </div>
+
+          <p class="opt-group-title">ZIP のフォルダ構成</p>
+          <div class="opt" id="layoutDeepOpt">
+            <input type="radio" name="layout" id="layoutDeep" value="deep" checked>
+            <label for="layoutDeep">スプライトごとにフォルダ分け</label>
+            <p class="opt-note">アセットダウンローダーと同様に、スプライトごとのフォルダにまとめます（例: <code>Sprite1/script-01.svg</code>）。</p>
+          </div>
+          <div class="opt" id="layoutFlatOpt">
+            <input type="radio" name="layout" id="layoutFlat" value="flat">
+            <label for="layoutFlat">フラット</label>
+            <p class="opt-note">ZIP 直下にすべて配置します。同名ファイルには <code>(2)</code>, <code>(3)</code>… を付けます。</p>
+          </div>
+          <p class="inline-note" id="layoutNote" hidden>スプライトごとの書き出しでは、1スプライト1画像になるためフォルダ構成はオフになります。</p>
+
+          <p class="opt-group-title">SVG オプション</p>
+          <div class="opt" id="textPathOpt">
+            <input type="checkbox" id="optTextToPaths">
+            <label for="optTextToPaths">テキストをパス化する（SVG）</label>
+            <p class="opt-note">テキストをアウトライン（パス）に変換してフォント差異をなくします。ファイルサイズは大きくなります。</p>
+          </div>
+
+          <p class="opt-group-title">ラスター画像オプション</p>
+          <div class="opt opt--field" id="scaleOpt">
+            <label for="optScale">倍率（PNG / JPEG）</label>
+            <div class="scale-row">
+              <input type="number" id="optScale" min="1" max="4" step="0.5" value="2">
+              <span class="inline-note">×（2 = 高解像度）</span>
+            </div>
+            <p class="opt-note">倍率を上げると、より大きく鮮明な画像になります。</p>
+          </div>
+        </div>
+        <div class="dl-row assets-download-row">
+          <button type="button" id="downloadZipBtn" class="btn-line is-primary js-download" disabled>ZIP をダウンロード</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="analyzer-side" aria-label="書き出し概要">
+      <section class="readout" aria-labelledby="readout-title">
+        <div class="readout-head">
+          <h2 id="readout-title">スクリプト</h2>
+        </div>
+
+        <div class="size-pair">
+          <div class="size-row"><span class="label" id="fileLabel">入力</span><span class="value" id="fileValue">—</span></div>
+          <div class="size-row"><span class="label">スプライト</span><span class="value" id="spriteValue">—</span></div>
+          <div class="size-row"><span class="label">スクリプト</span><span class="value" id="scriptValue">—</span></div>
+          <div class="size-row"><span class="label">形式</span><span class="value" id="formatValue">SVG</span></div>
+        </div>
+
+        <div class="status-row">
+          <span class="label">状態</span>
+          <span class="status-value" id="statusValue">—</span>
+          <span class="tag" id="statusTag" hidden></span>
+        </div>
+
+        <p class="limit-note" id="statusNote">プロジェクトを選ぶとスクリプトを画像として書き出せます。</p>
+        <p class="run-message" id="phaseLabel" aria-live="polite">準備完了</p>
+
+        <div class="readout-actions">
+          <button type="button" id="downloadZipBtnSide" class="btn-quiet js-download" disabled>ZIP をダウンロード</button>
+        </div>
+
+        <div class="readout-foot">
+          <span>Engine: SB3 Script Image Exporter</span>
+          <span id="engineVersion">v1.0</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <a class="lang-link" href="../" hreflang="en" lang="en">English</a>
+    <p class="footer-links">
+      <a class="footer-feedback" href="https://scratch.mit.edu/projects/1395313805/" rel="noopener" title="Scratch でコメント・フィードバック">Feedback ↗</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://github.com/PixelNest256/sb3-tools" rel="noopener">GitHub repository ↗</a>
+      <span aria-hidden="true">/</span>
+      <span>MIT License</span>
+      <span aria-hidden="true">/</span>
+      <a href="../THIRD-PARTY-LICENSES.txt">ライセンス表記</a>
+    </p>
+  </footer>
+</div></div>
+
+<script src="../jszip.min.js"></script>
+<script src="../vendor/scratchblocks.min.js"></script>
+<script src="../vendor/opentype.min.js"></script>
+<script src="../scripts.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

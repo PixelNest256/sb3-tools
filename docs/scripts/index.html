@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB3 Script Image Exporter — export Scratch scripts as images</title>
+<meta name="description" content="Export every script in a Scratch or TurboWarp .sb3 as an SVG, PNG, or JPEG image bundled in a ZIP. Renders blocks to look like the Scratch editor. Nothing is uploaded.">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='5' y='7' width='22' height='7' rx='3.5' fill='%234C97FF'/%3E%3Crect x='5' y='17' width='18' height='7' rx='3.5' fill='%23FFAB19'/%3E%3C/svg%3E">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("sb3-scripts-theme-v1"); } catch (e) {}
+  var dark = saved ? saved === "dark"
+    : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+<style>
+/* Small additions for this tool */
+.opt-group-title { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+.opt-group-title:first-child { margin-top: 0; }
+.opt-disabled { opacity: .45; }
+.opt-disabled label, .opt-disabled input { cursor: not-allowed; }
+.scale-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
+.scale-row input[type="number"] { width: 84px; }
+.inline-note { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the script image exporter</a>
+
+<div class="theme-switch theme-switch--floating" role="group" aria-label="Color theme">
+  <button type="button" data-theme-set="light" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+  <button type="button" data-theme-set="dark" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
+<div class="shell">
+<div class="sheet">
+  <a class="brand-home page-brand" href="../" aria-label="SB3 Tools — home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SB3 Tools</span></a>
+
+  <main id="main" class="analyzer-layout assets-main">
+    <div class="analyzer-main">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Export every script<br>as an image.</h1>
+        <p class="lead">
+          Renders all scripts in a Scratch or TurboWarp <code>.sb3</code> as
+          block images that look like the Scratch editor, and bundles them into a ZIP.
+          Open a local file, or enter a public Scratch project ID or URL.
+          Nothing from your computer is uploaded.
+        </p>
+      </section>
+
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-head">
+          <h2 id="input-title">Input</h2>
+          <span class="panel-meta">.sb3 · ID</span>
+        </div>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0"
+             aria-describedby="drop-hint" aria-label="Choose an .sb3 file">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+          <span class="drop-glyph" aria-hidden="true">.sb3</span>
+          <p class="drop-title">Drop a project here</p>
+          <p class="drop-hint" id="drop-hint">or <span class="linkish">choose a file</span> from your computer</p>
+        </div>
+        <input type="file" id="fileInput" class="visually-hidden" accept=".sb3,application/zip">
+        <div id="fileRow" class="file-row" hidden>
+          <div class="file-meta">
+            <span class="file-name" id="fileName">project.sb3</span>
+            <span class="file-size" id="fileSize">—</span>
+          </div>
+          <button type="button" id="clearBtn" class="text-btn">Remove</button>
+        </div>
+
+        <form id="idForm" class="id-fetch" autocomplete="off">
+          <label class="id-label" for="projectId">Scratch project ID or URL</label>
+          <div class="id-row">
+            <input id="projectId" type="text" placeholder="123456789" aria-describedby="idHint">
+            <button id="fetchBtn" class="btn-line" type="submit">Load project</button>
+          </div>
+          <p class="hint" id="idHint">Public Scratch projects only. The project is downloaded from Scratch; your files are not uploaded.</p>
+        </form>
+        <p class="input-error" id="inputError" role="alert" hidden></p>
+      </section>
+
+      <section class="options-panel" id="optionsPanel" aria-labelledby="options-title" hidden>
+        <div class="panel-head">
+          <h2 id="options-title">Export options</h2>
+          <span class="panel-meta">options</span>
+        </div>
+        <div class="opt-list">
+          <p class="opt-group-title">Block language</p>
+          <div class="opt">
+            <input type="radio" name="outlang" id="langEn" value="en" checked>
+            <label for="langEn">English</label>
+            <p class="opt-note">Block wording in English, as in the English editor.</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="outlang" id="langJa" value="ja">
+            <label for="langJa">日本語</label>
+            <p class="opt-note">Block wording in Japanese, as in the Japanese editor.</p>
+          </div>
+
+          <p class="opt-group-title">Output format</p>
+          <div class="opt">
+            <input type="radio" name="format" id="fmtSvg" value="svg" checked>
+            <label for="fmtSvg">SVG</label>
+            <p class="opt-note">Vector image. Sharp at any size. Smallest for simple scripts.</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="format" id="fmtPng" value="png">
+            <label for="fmtPng">PNG</label>
+            <p class="opt-note">Raster image with transparency. Good for sharing.</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="format" id="fmtJpeg" value="jpeg">
+            <label for="fmtJpeg">JPEG</label>
+            <p class="opt-note">Raster image with a white background. Smaller than PNG for photos, but not ideal for blocks.</p>
+          </div>
+
+          <p class="opt-group-title">Image scope</p>
+          <div class="opt">
+            <input type="radio" name="scope" id="scopeScript" value="script" checked>
+            <label for="scopeScript">Per script</label>
+            <p class="opt-note">One image per script. File names include a number.</p>
+          </div>
+          <div class="opt">
+            <input type="radio" name="scope" id="scopeSprite" value="sprite">
+            <label for="scopeSprite">Per sprite</label>
+            <p class="opt-note">One image per sprite containing all of its scripts. The file name is the sprite name.</p>
+          </div>
+
+          <p class="opt-group-title">ZIP folder layout</p>
+          <div class="opt" id="layoutDeepOpt">
+            <input type="radio" name="layout" id="layoutDeep" value="deep" checked>
+            <label for="layoutDeep">Group by sprite</label>
+            <p class="opt-note">One folder per sprite, like the asset downloader — e.g. <code>Sprite1/script-01.svg</code>.</p>
+          </div>
+          <div class="opt" id="layoutFlatOpt">
+            <input type="radio" name="layout" id="layoutFlat" value="flat">
+            <label for="layoutFlat">Flat</label>
+            <p class="opt-note">All images at the ZIP root. Same-named files get a <code>(2)</code>, <code>(3)</code>… suffix.</p>
+          </div>
+          <p class="inline-note" id="layoutNote" hidden>Folder layout is turned off when exporting per sprite (one image per sprite).</p>
+
+          <p class="opt-group-title">SVG options</p>
+          <div class="opt" id="textPathOpt">
+            <input type="checkbox" id="optTextToPaths">
+            <label for="optTextToPaths">Convert text to paths (SVG)</label>
+            <p class="opt-note">Makes SVGs font-independent by converting text to vector paths. Increases file size. Useful when font differences are a concern.</p>
+          </div>
+
+          <p class="opt-group-title">Raster options</p>
+          <div class="opt opt--field" id="scaleOpt">
+            <label for="optScale">Scale (PNG / JPEG)</label>
+            <div class="scale-row">
+              <input type="number" id="optScale" min="1" max="4" step="0.5" value="2">
+              <span class="inline-note">× (2 = retina)</span>
+            </div>
+            <p class="opt-note">Higher scale produces larger, sharper images.</p>
+          </div>
+        </div>
+        <div class="dl-row assets-download-row">
+          <button type="button" id="downloadZipBtn" class="btn-line is-primary js-download" disabled>Download ZIP</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="analyzer-side" aria-label="Export summary">
+      <section class="readout" aria-labelledby="readout-title">
+        <div class="readout-head">
+          <h2 id="readout-title">Scripts</h2>
+        </div>
+
+        <div class="size-pair">
+          <div class="size-row"><span class="label" id="fileLabel">input</span><span class="value" id="fileValue">—</span></div>
+          <div class="size-row"><span class="label">sprites</span><span class="value" id="spriteValue">—</span></div>
+          <div class="size-row"><span class="label">scripts</span><span class="value" id="scriptValue">—</span></div>
+          <div class="size-row"><span class="label">format</span><span class="value" id="formatValue">SVG</span></div>
+        </div>
+
+        <div class="status-row">
+          <span class="label">status</span>
+          <span class="status-value" id="statusValue">—</span>
+          <span class="tag" id="statusTag" hidden></span>
+        </div>
+
+        <p class="limit-note" id="statusNote">Choose a project to export its scripts as images.</p>
+        <p class="run-message" id="phaseLabel" aria-live="polite">Ready</p>
+
+        <div class="readout-actions">
+          <button type="button" id="downloadZipBtnSide" class="btn-quiet js-download" disabled>Download ZIP</button>
+        </div>
+
+        <div class="readout-foot">
+          <span>Engine: SB3 Script Image Exporter</span>
+          <span id="engineVersion">v1.0</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <a class="lang-link" href="ja/" hreflang="ja" lang="ja">日本語</a>
+    <p class="footer-links">
+      <a class="footer-feedback" href="https://scratch.mit.edu/projects/1395313805/" rel="noopener" title="Comments and feedback on Scratch">Feedback ↗</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://github.com/PixelNest256/sb3-tools" rel="noopener">GitHub repository ↗</a>
+      <span aria-hidden="true">/</span>
+      <span>MIT License</span>
+      <span aria-hidden="true">/</span>
+      <a href="THIRD-PARTY-LICENSES.txt">Third-party licenses</a>
+    </p>
+  </footer>
+</div></div>
+
+<script src="jszip.min.js"></script>
+<script src="vendor/scratchblocks.min.js"></script>
+<script src="vendor/opentype.min.js"></script>
+<script src="scripts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
