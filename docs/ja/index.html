@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SB3 Tools — Scratch プロジェクト向けブラウザツール</title>
-<meta name="description" content="Scratch / TurboWarp の .sb3 向けブラウザツール。project.json 圧縮、メディア圧縮、統合圧縮、アナライザー、検証・修復、透かしチェッカー、テキスト変換とアセットダウンロードの8つ。アップロードはありません。">
+<meta name="description" content="Scratch / TurboWarp の .sb3 向けブラウザツール。project.json 圧縮、メディア圧縮、統合圧縮、アナライザー、検証・修復、透かしチェッカー、テキスト変換、アセットダウンロード、スクリプト画像書き出し、完全可逆 SCL 変換の10個。アップロードはありません。">
 <meta name="theme-color" content="#f4f4f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23f4f4f2'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23555551'/%3E%3C/svg%3E">
 <script>
@@ -36,7 +36,7 @@
 
             <section class="intro">
       <div class="intro-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1>SB3 Tools</h1></div>
-      <p class="lead">.sb3 向けの8つのツールです。圧縮、解析、修復、透かし確認、テキスト変換、アセットの ZIP ダウンロードができ、すべてブラウザ内で完結します。アップロードは不要です。</p>
+      <p class="lead">.sb3 向けの10個のツールです。圧縮、解析、修復、透かし確認、テキスト変換、完全可逆 SCL 変換、スクリプト画像書き出し、アセットの ZIP ダウンロードができ、すべてブラウザ内で完結します。アップロードは不要です。</p>
     </section>
 
     <div class="cards">
@@ -94,6 +94,13 @@
         <p class="body">すべてのスクリプトを Scratch 風のブロック画像（SVG/PNG/JPEG）として ZIP で書き出します。</p>
       
         <div class="card-foot-row"><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></div>
+      </a>
+
+      <a class="card" href="../scl/ja/" aria-labelledby="card-scl">
+        <div class="card-head"><span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14"/><path d="m15 3 4 4-4 4"/><path d="M19 17H5"/><path d="m9 13-4 4 4 4"/></svg></span><h2 id="card-scl">SB3 SCL 変換</h2></div>
+        <p class="body">プロジェクトを可読 SCL や圧縮 sclc/1 に変換し、完全可逆に復元します。</p>
+      
+        <div class="card-foot-row"><span class="card-foot">完全可逆ラウンドトリップ</span><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></div>
       </a>
     </div>
   </main>

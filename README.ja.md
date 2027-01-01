@@ -25,6 +25,8 @@
 | **Watermark Checker** | ローカルまたは公開 Scratch プロジェクトの SVG コスチュームから透かし情報を読み取ります。 | [開く](https://pixelnest256.github.io/sb3-tools/watermark/ja/) |
 | **Text Converter** | ローカル `.sb3` または公開 Scratch プロジェクトを、LLM が読める1つの Markdown ドキュメント（Leopard の JavaScript＋アセット・変数一覧）に変換します。 | [開く](https://pixelnest256.github.io/sb3-tools/text/ja/) |
 | **Asset Downloader** | ローカル `.sb3` または公開 Scratch プロジェクト（ID / URL）のコスチューム・背景・音声をすべて集め、エディタの表示名で ZIP ダウンロードします（スプライト別フォルダも選択可）。 | [開く](https://pixelnest256.github.io/sb3-tools/assets/ja/) |
+| **Script Image Exporter** | ローカル `.sb3` または公開 Scratch プロジェクトのすべてのスクリプトを、Scratch 風のブロック画像（SVG / PNG / JPEG）として ZIP に書き出します。 | [開く](https://pixelnest256.github.io/sb3-tools/scripts/ja/) |
+| **SCL Converter** | ローカル `.sb3` / `project.json` または公開 Scratch プロジェクトを、可読 SCL（`scl-bundle/1`）または圧縮 `sclc/1` に変換し、正規化 JSON・SHA-256・構造検証付きで完全可逆に復元します。 | [開く](https://pixelnest256.github.io/sb3-tools/scl/ja/) |
 
 各ツールには英語ページと日本語ページ（`/ja/`）があります。サイトは静的ファイルで構成されており、実行時のビルドは不要です。
 
@@ -95,6 +97,8 @@ docs/                   静的サイトとブラウザツール
 ├── watermark/          Watermark Checker
 ├── text/               Text Converter（docs/text/vendor に sb-edit バンドル）
 ├── assets/             Asset Downloader
+├── scripts/            Script Image Exporter
+├── scl/                SCL Converter（docs/scl/lib に SCL/1 クライアント実装）
 └── watermark.js        共有の透かしエンコーダー／デコーダー
 build/
 ├── media/              コーデックのビルドスクリプトと依存関係

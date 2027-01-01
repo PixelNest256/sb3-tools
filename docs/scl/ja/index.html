@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB3 SCL 変換 — Scratch ⇄ SCL 完全可逆コンバーター</title>
+<meta name="description" content="Scratch / TurboWarp の .sb3 / project.json を、読みやすい SCL または最小サイズの sclc/1 に変換し、完全可逆に復元します。SCL ソース・バンドル・状態ファイル・アセットを閲覧できます。すべてブラウザ内で処理し、アップロードはありません。">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23f4f4f2'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23555551'/%3E%3C/svg%3E">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("sb3-scl-theme-v1"); } catch (e) {}
+  var dark = saved ? saved === "dark"
+    : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
+})();
+</script>
+<link rel="stylesheet" href="../styles.css">
+<script data-goatcounter="https://pixelnest256.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">SCL 変換へ移動</a>
+
+<div class="theme-switch theme-switch--floating" role="group" aria-label="配色">
+  <button type="button" data-theme-set="light" aria-label="ライト" title="ライト"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+  <button type="button" data-theme-set="dark" aria-label="ダーク" title="ダーク"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
+<div class="shell">
+<div class="sheet">
+  <a class="brand-home page-brand" href="../../ja/" aria-label="SB3 Tools — ホーム"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SB3 Tools</span></a>
+
+  <main id="main" class="analyzer-layout scl-main">
+    <div class="analyzer-main">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Scratch を SCL へ、<br>完全可逆に。</h1>
+        <p class="lead">
+          Scratch / TurboWarp の <code>.sb3</code> / <code>project.json</code> を、
+          高級言語風の SCL バンドルまたは最小サイズの <code>sclc/1</code> に変換し、
+          元のプロジェクトを正規化 JSON の完全一致で復元します。ローカルの
+          ファイルを開くか、公開 Scratch プロジェクトの ID / URL を入力してください。
+          手元のファイルがアップロードされることはありません。
+        </p>
+        <p class="html-note scl-warning">
+          <strong>実験的なツールです。</strong>
+          SCL / sclc/1 は実験的な形式です。変換結果を使う前に必ず元のプロジェクトのバックアップを保管し、復元したプロジェクトを Scratch や TurboWarp で動作確認してください。正規化 JSON の一致は検証していますが、すべてのプロジェクトや将来の Scratch バージョンでの互換性を保証するものではありません。
+        </p>
+      </section>
+
+      <div class="scl-tabs" role="tablist" aria-label="SCL 変換のセクション">
+        <button type="button" class="scl-tab" id="tab-split" role="tab" aria-selected="true" aria-controls="panel-split" data-tab="split">Scratch → SCL</button>
+        <button type="button" class="scl-tab" id="tab-join" role="tab" aria-selected="false" aria-controls="panel-join" data-tab="join" tabindex="-1">SCL → Scratch</button>
+        <button type="button" class="scl-tab" id="tab-about" role="tab" aria-selected="false" aria-controls="panel-about" data-tab="about" tabindex="-1">仕組みと保証</button>
+      </div>
+
+      <section class="scl-tab-panel" id="panel-split" role="tabpanel" aria-labelledby="tab-split">
+        <section class="panel input-panel" aria-labelledby="split-input-title">
+          <div class="panel-head">
+            <h2 id="split-input-title">① プロジェクトを読み込む</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">.sb3 · .json · ID</span>
+          </div>
+          <div id="dropSplit" class="dropzone" role="button" tabindex="0"
+               aria-describedby="dropSplitHint" aria-label=".sb3 または project.json を選択">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+            <span class="drop-glyph" aria-hidden="true">.sb3</span>
+            <p class="drop-title">ここにプロジェクトをドロップ</p>
+            <p class="drop-hint" id="dropSplitHint">または <span class="linkish">.sb3 / project.json を選択</span> してください</p>
+          </div>
+          <input type="file" id="fileSplit" class="visually-hidden" accept=".sb3,.json,application/zip,application/json">
+          <div id="fileRow" class="file-row" hidden>
+            <div class="file-meta">
+              <span class="file-name" id="fileName">project.sb3</span>
+              <span class="file-size" id="fileSize">—</span>
+            </div>
+            <button type="button" id="clearBtn" class="text-btn">削除</button>
+          </div>
+
+          <form id="idForm" class="id-fetch" autocomplete="off">
+            <label class="id-label" for="projectId">Scratch プロジェクト ID / URL</label>
+            <div class="id-row">
+              <input id="projectId" type="text" placeholder="123456789" aria-describedby="idHint">
+              <button id="fetchBtn" class="btn-line" type="submit">プロジェクトを読み込む</button>
+            </div>
+            <p class="hint" id="idHint">公開 Scratch プロジェクトのみ対応です。プロジェクトは Scratch からダウンロードされますが、ローカルファイルは送信されません。</p>
+          </form>
+          <p class="input-error" id="inputError" role="alert" hidden></p>
+        </section>
+
+        <section class="options-panel" id="splitOptions" aria-labelledby="split-options-title">
+          <div class="panel-head">
+            <h2 id="split-options-title">出力形式</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">scl/1 · sclc/1</span>
+          </div>
+          <div class="opt-list">
+            <div class="opt">
+              <input type="radio" name="splitMode" id="modeCompact" value="compact" checked>
+              <label for="modeCompact">圧縮 <code>sclc/1</code></label>
+              <p class="opt-note">最小サイズです。共有文字列辞書・バイナリブロック記録・単一 DEFLATE ストリームを使用します。内部ブロック／コメント ID は除去され、復元時に短い連番 ID が再生成されます（動作と保存データは保持）。</p>
+            </div>
+            <div class="opt">
+              <input type="radio" name="splitMode" id="modeReadable" value="readable">
+              <label for="modeReadable">可読 SCL バンドル <code>scl-bundle/1</code></label>
+              <p class="opt-note"><code>project.scl</code> に加え、状態・アセット・<code>manifest.json</code> の SHA-256 チェックサムを別ファイルに分けて保存します。人間が読みやすく、ファイル単位で確認できます。</p>
+            </div>
+          </div>
+          <div class="scl-actions">
+            <button type="button" class="btn-line is-primary" id="btnSample">サンプルで試す</button>
+          </div>
+        </section>
+
+        <section class="report" id="splitReport" hidden>
+          <div class="stats-grid" id="splitStats"></div>
+          <div class="scl-result-layout">
+            <div class="scl-files-panel">
+              <div class="panel-head">
+                <h2>バンドル内ファイル</h2>
+                <span class="head-rule" aria-hidden="true"></span>
+                <span class="panel-meta" id="fileCount"></span>
+              </div>
+              <div class="scl-filelist" id="filelist"></div>
+            </div>
+            <div class="scl-viewer-card">
+              <div class="scl-viewer-bar">
+                <span class="scl-view-name" id="viewName">project.scl</span>
+                <span class="scl-view-spacer"></span>
+                <button type="button" class="btn-line scl-mini-btn" id="btnCopy">コピー</button>
+                <a class="btn-line scl-mini-btn" id="dlCurrent" href="#" download>保存</a>
+              </div>
+              <div class="scl-viewer-body" id="viewerBody"></div>
+            </div>
+          </div>
+          <div class="scl-downloads">
+            <a class="btn-line is-primary" id="dlZip" href="#" download>ダウンロード</a>
+            <a class="btn-line" id="dlScl" href="#" download hidden>project.scl をダウンロード</a>
+          </div>
+        </section>
+      </section>
+
+      <section class="scl-tab-panel" id="panel-join" role="tabpanel" aria-labelledby="tab-join" hidden>
+        <section class="panel input-panel" aria-labelledby="join-input-title">
+          <div class="panel-head">
+            <h2 id="join-input-title">② バンドルから復元</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">.zip · .sclc · フォルダ</span>
+          </div>
+          <div id="dropJoin" class="dropzone" role="button" tabindex="0"
+               aria-describedby="dropJoinHint" aria-label="バンドル ZIP または .sclc を選択">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+            <span class="drop-glyph" aria-hidden="true">.sclc</span>
+            <p class="drop-title">ここにバンドル / .sclc をドロップ</p>
+            <p class="drop-hint" id="dropJoinHint">または <span class="linkish">バンドル ZIP / .sclc を選択</span></p>
+          </div>
+          <input type="file" id="fileJoin" class="visually-hidden" accept=".zip,.sclc,application/zip,application/octet-stream">
+          <div id="joinFileRow" class="file-row" hidden>
+            <div class="file-meta">
+              <span class="file-name" id="joinFileName">scl-bundle.zip</span>
+              <span class="file-size" id="joinFileSize">—</span>
+            </div>
+            <button type="button" id="joinClearBtn" class="text-btn">削除</button>
+          </div>
+          <div class="scl-folder-row">
+            <button type="button" class="btn-line" id="btnDir">展開済みバンドルフォルダを選択</button>
+            <input type="file" id="dirJoin" class="visually-hidden" webkitdirectory multiple>
+            <span class="hint" id="dirHint"><code>project.scl</code>、<code>state/</code>、<code>assets/</code>、<code>manifest.json</code> を含むフォルダ。</span>
+          </div>
+          <p class="input-error" id="joinError" role="alert" hidden></p>
+        </section>
+
+        <section class="options-panel" aria-labelledby="join-options-title">
+          <div class="panel-head">
+            <h2 id="join-options-title">復元形式</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">.sb3 · project.json</span>
+          </div>
+          <div class="opt-list">
+            <div class="opt">
+              <input type="radio" name="joinFormat" id="joinSb3" value="sb3" checked>
+              <label for="joinSb3">Scratch プロジェクト <code>.sb3</code></label>
+              <p class="opt-note"><code>project.json</code> と元のメディア・追加エントリをすべて含む完全なアーカイブです。</p>
+            </div>
+            <div class="opt">
+              <input type="radio" name="joinFormat" id="joinJson" value="json">
+              <label for="joinJson"><code>project.json</code> のみ</label>
+              <p class="opt-note">メディアを含まない正規化 JSON のみを出力します。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="report" id="joinReport" hidden>
+          <div id="verifyJoin"></div>
+          <div class="stats-grid" id="joinStats"></div>
+          <div class="scl-downloads">
+            <a class="btn-line is-primary" id="dlJoined" href="#" download>復元したプロジェクトをダウンロード</a>
+          </div>
+        </section>
+      </section>
+
+      <section class="scl-tab-panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+        <section class="report scl-about">
+          <div class="panel-head">
+            <h2>なぜ「壊れない」と言えるのか</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">scl/1 · sclc/1</span>
+          </div>
+          <p>
+            変換・検証・ZIP 処理・SHA-256 はすべてブラウザ内で完結します。復元した
+            <code>project.json</code> は正規化 JSON（オブジェクトのキー順を除く全キー・値・
+            配列順序）で完全一致するかを比較します。木構造で表現できないターゲットは
+            自動的に明示的な <code>@ledger</code> 形式へフォールバックし、出力前に再検証します。
+          </p>
+          <div class="scl-about-table">
+            <div class="scl-about-row"><span>標準ブロック</span><span><code>when_flag_clicked</code> / <code>if … else</code> / <code>repeat (…)</code> など、制御フロー付きの高級言語風構文へ。</span></div>
+            <div class="scl-about-row"><span>拡張・未知 opcode</span><span>定義表は不要です。<code>@op "opcode"</code> と <code>@input</code> / <code>@field</code> / <code>@mut</code> / <code>@extra</code> で完全保持します。</span></div>
+            <div class="scl-about-row"><span>特殊なブロックグラフ</span><span>共有参照や循環は自動的に <code>@ledger</code> へフォールバックします。</span></div>
+            <div class="scl-about-row"><span>Scratch 2.0 移行データ</span><span>非標準 SUBSTACK フラグや配列エントリを <code>@subflag</code> / <code>@subshadow</code> / <code>@opaque</code> で保持します。</span></div>
+            <div class="scl-about-row"><span>自己検証</span><span>エンコード後に毎回デコードし、元の <code>blocks</code> と一致しなければ出力しません。</span></div>
+            <div class="scl-about-row"><span>保存時データ</span><span><code>state/targets.json</code>、<code>variables.json</code>、<code>lists.json</code>、<code>monitors.json</code> に分離し、クラウド変数フラグも保持します。</span></div>
+            <div class="scl-about-row"><span>アセット</span><span><code>assets/assets.json</code> とデコード済み <code>.svg/.png/.wav</code> に分離します。特殊な data URI は逐語保持します。</span></div>
+            <div class="scl-about-row"><span>完全性チェック</span><span><code>manifest.json</code> に全ファイルの SHA-256 を保存し、改ざんを復元前に検出します。</span></div>
+          </div>
+          <h3 class="scl-about-heading">SCL の例</h3>
+<pre class="scl-doc-example">@chain s1 @pos(30, 30) @top {
+  when_flag_clicked @id(s1) @pos(30, 30) @top
+  set [score @id("vScore")] to ("0") @id(s2)
+  repeat (10) @id(s3)
+    {
+      change [score @id("vScore")] by (1) @id(s4)
+      if (gt (@in(1, [12,"score","vScore"])) (5) @id(s6)) @id(s5)
+        { broadcast (@in(1, [11,"go","bc1"])) @id(s7) }
+      else
+        { say ("まだだよ 🍣") @id(s9) }
+    }
+}
+@chain e1c {
+  @op "vendor_superBlock" @id(e1c) @mut({...}) @extra({...})
+    { move (3) steps @id(e1d) }
+}</pre>
+        </section>
+      </section>
+    </div>
+
+    <aside class="analyzer-side" aria-label="変換の概要">
+      <section class="readout" aria-labelledby="readout-title">
+        <div class="readout-head">
+          <h2 id="readout-title">SCL 変換</h2>
+          <span class="tag" id="badgeFormat">scl/1</span>
+        </div>
+
+        <div class="size-pair">
+          <div class="size-row"><span class="label" id="fileLabel">入力</span><span class="value" id="fileValue">—</span></div>
+          <div class="size-row"><span class="label" id="outLabel">出力</span><span class="value" id="outValue">—</span></div>
+          <div class="size-row"><span class="label">比率</span><span class="value" id="ratioValue">—</span></div>
+          <div class="size-row"><span class="label">形式</span><span class="value" id="formatValue">sclc/1</span></div>
+        </div>
+
+        <div class="size-pair data-compare" id="dataCompare" hidden>
+          <div class="size-row"><span class="label" id="jsonLabel">project.json</span><span class="value" id="jsonValue">—</span></div>
+          <div class="size-row"><span class="label" id="dataLabel">圧縮データ</span><span class="value" id="dataValue">—</span></div>
+          <div class="size-row"><span class="label" id="dataRatioLabel">データ比率</span><span class="value" id="dataRatioValue">—</span></div>
+        </div>
+
+        <div class="stat-pair">
+          <div class="stat-line"><span class="label">ターゲット</span><span class="value" id="targetValue">—</span></div>
+          <div class="stat-line"><span class="label">ブロック</span><span class="value" id="blockValue">—</span></div>
+          <div class="stat-line"><span class="label">アセット</span><span class="value" id="assetValue">—</span></div>
+          <div class="stat-line"><span class="label">拡張</span><span class="value" id="extValue">—</span></div>
+        </div>
+
+        <div class="status-row">
+          <span class="label">状態</span>
+          <span class="status-value" id="statusValue">—</span>
+          <span class="tag" id="statusTag" hidden></span>
+        </div>
+
+        <p class="limit-note" id="statusNote">プロジェクトを選ぶと SCL に変換でき、SCL バンドルがあれば復元できます。</p>
+        <p class="run-message" id="phaseLabel" aria-live="polite">準備完了</p>
+
+        <div class="readout-actions">
+          <a class="btn-primary scl-side-download" id="sideDownload" href="#" download hidden>ダウンロード</a>
+        </div>
+
+        <div class="readout-foot">
+          <span>Engine: SCL/1 client runtime</span>
+          <span id="engineVersion">v1.0</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <a class="lang-link" href="../" hreflang="en" lang="en">English</a>
+    <p class="footer-links">
+      <a class="footer-feedback" href="https://scratch.mit.edu/projects/1395313805/" rel="noopener" title="Scratch でコメント・フィードバック">フィードバック ↗</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://github.com/PixelNest256/sb3-tools" rel="noopener">GitHub リポジトリ ↗</a>
+      <span aria-hidden="true">/</span>
+      <span>MIT ライセンス</span>
+    </p>
+  </footer>
+</div></div>
+
+<script src="../../scratch-remote.js"></script>
+<script src="../jszip.min.js"></script>
+<script src="../lib/canonical.js"></script>
+<script src="../lib/lexer.js"></script>
+<script src="../lib/spec.js"></script>
+<script src="../lib/scl.js"></script>
+<script src="../lib/bundle.js"></script>
+<script src="../lib/zip.js"></script>
+<script src="../lib/compact.js"></script>
+<script src="../lib/sample.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

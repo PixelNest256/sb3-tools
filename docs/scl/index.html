@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB3 SCL Converter — lossless Scratch ⇄ SCL converter</title>
+<meta name="description" content="Convert a Scratch or TurboWarp .sb3 / project.json into readable SCL or compact sclc/1, and restore the original project losslessly. Inspect SCL sources, bundles, state files and assets. Everything runs in your browser; nothing is uploaded.">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b1b1a'/%3E%3Crect x='6' y='7' width='20' height='6' fill='%23f4f4f2'/%3E%3Crect x='6' y='16' width='11' height='9' fill='%23e14b12'/%3E%3Crect x='19' y='16' width='7' height='9' fill='%23555551'/%3E%3C/svg%3E">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("sb3-scl-theme-v1"); } catch (e) {}
+  var dark = saved ? saved === "dark"
+    : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#161615" : "#f4f4f2");
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+<script data-goatcounter="https://pixelnest256.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the SCL converter</a>
+
+<div class="theme-switch theme-switch--floating" role="group" aria-label="Color theme">
+  <button type="button" data-theme-set="light" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+  <button type="button" data-theme-set="dark" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
+<div class="shell">
+<div class="sheet">
+  <a class="brand-home page-brand" href="../" aria-label="SB3 Tools — home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SB3 Tools</span></a>
+
+  <main id="main" class="analyzer-layout scl-main">
+    <div class="analyzer-main">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Scratch in,<br>SCL out. Lossless.</h1>
+        <p class="lead">
+          Converts a Scratch or TurboWarp <code>.sb3</code> / <code>project.json</code>
+          into a high-level SCL source bundle or a size-optimized <code>sclc/1</code>
+          archive, and restores the original project by canonical JSON equality.
+          Open a local file, or enter a public Scratch project ID or URL.
+          Nothing from your computer is uploaded.
+        </p>
+        <p class="html-note scl-warning">
+          <strong>Experimental tool.</strong>
+          SCL and sclc/1 are experimental formats. Always keep a backup of the original project before using the converted output, and test the restored project in Scratch or TurboWarp. The converter verifies canonical JSON equality, but this does not guarantee compatibility with every project or future Scratch version.
+        </p>
+      </section>
+
+      <div class="scl-tabs" role="tablist" aria-label="SCL converter sections">
+        <button type="button" class="scl-tab" id="tab-split" role="tab" aria-selected="true" aria-controls="panel-split" data-tab="split">Scratch → SCL</button>
+        <button type="button" class="scl-tab" id="tab-join" role="tab" aria-selected="false" aria-controls="panel-join" data-tab="join" tabindex="-1">SCL → Scratch</button>
+        <button type="button" class="scl-tab" id="tab-about" role="tab" aria-selected="false" aria-controls="panel-about" data-tab="about" tabindex="-1">How it works</button>
+      </div>
+
+      <section class="scl-tab-panel" id="panel-split" role="tabpanel" aria-labelledby="tab-split">
+        <section class="panel input-panel" aria-labelledby="split-input-title">
+          <div class="panel-head">
+            <h2 id="split-input-title">1 · Load a project</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">.sb3 · .json · ID</span>
+          </div>
+          <div id="dropSplit" class="dropzone" role="button" tabindex="0"
+               aria-describedby="dropSplitHint" aria-label="Choose a .sb3 or project.json file">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+            <span class="drop-glyph" aria-hidden="true">.sb3</span>
+            <p class="drop-title">Drop a project here</p>
+            <p class="drop-hint" id="dropSplitHint">or <span class="linkish">choose a .sb3 / project.json file</span> from your computer</p>
+          </div>
+          <input type="file" id="fileSplit" class="visually-hidden" accept=".sb3,.json,application/zip,application/json">
+          <div id="fileRow" class="file-row" hidden>
+            <div class="file-meta">
+              <span class="file-name" id="fileName">project.sb3</span>
+              <span class="file-size" id="fileSize">—</span>
+            </div>
+            <button type="button" id="clearBtn" class="text-btn">Remove</button>
+          </div>
+
+          <form id="idForm" class="id-fetch" autocomplete="off">
+            <label class="id-label" for="projectId">Scratch project ID or URL</label>
+            <div class="id-row">
+              <input id="projectId" type="text" placeholder="123456789" aria-describedby="idHint">
+              <button id="fetchBtn" class="btn-line" type="submit">Load project</button>
+            </div>
+            <p class="hint" id="idHint">Public Scratch projects only. The project is downloaded from Scratch; your files are not uploaded.</p>
+          </form>
+          <p class="input-error" id="inputError" role="alert" hidden></p>
+        </section>
+
+        <section class="options-panel" id="splitOptions" aria-labelledby="split-options-title">
+          <div class="panel-head">
+            <h2 id="split-options-title">Output format</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">scl/1 · sclc/1</span>
+          </div>
+          <div class="opt-list">
+            <div class="opt">
+              <input type="radio" name="splitMode" id="modeCompact" value="compact" checked>
+              <label for="modeCompact">Compact <code>sclc/1</code></label>
+              <p class="opt-note">Smallest output: shared string dictionary, binary block records and one DEFLATE stream. Internal block/comment IDs are removed and regenerated on restore; behavior and all stored data are preserved.</p>
+            </div>
+            <div class="opt">
+              <input type="radio" name="splitMode" id="modeReadable" value="readable">
+              <label for="modeReadable">Readable SCL bundle <code>scl-bundle/1</code></label>
+              <p class="opt-note"><code>project.scl</code> plus separate state, assets and <code>manifest.json</code> SHA-256 checksums. Easy to read, diff and inspect file by file.</p>
+            </div>
+          </div>
+          <div class="scl-actions">
+            <button type="button" class="btn-line is-primary" id="btnSample">Try the sample</button>
+          </div>
+        </section>
+
+        <section class="report" id="splitReport" hidden>
+          <div class="stats-grid" id="splitStats"></div>
+          <div class="scl-result-layout">
+            <div class="scl-files-panel">
+              <div class="panel-head">
+                <h2>Bundle files</h2>
+                <span class="head-rule" aria-hidden="true"></span>
+                <span class="panel-meta" id="fileCount"></span>
+              </div>
+              <div class="scl-filelist" id="filelist"></div>
+            </div>
+            <div class="scl-viewer-card">
+              <div class="scl-viewer-bar">
+                <span class="scl-view-name" id="viewName">project.scl</span>
+                <span class="scl-view-spacer"></span>
+                <button type="button" class="btn-line scl-mini-btn" id="btnCopy">Copy</button>
+                <a class="btn-line scl-mini-btn" id="dlCurrent" href="#" download>Save</a>
+              </div>
+              <div class="scl-viewer-body" id="viewerBody"></div>
+            </div>
+          </div>
+          <div class="scl-downloads">
+            <a class="btn-line is-primary" id="dlZip" href="#" download>Download</a>
+            <a class="btn-line" id="dlScl" href="#" download hidden>Download project.scl</a>
+          </div>
+        </section>
+      </section>
+
+      <section class="scl-tab-panel" id="panel-join" role="tabpanel" aria-labelledby="tab-join" hidden>
+        <section class="panel input-panel" aria-labelledby="join-input-title">
+          <div class="panel-head">
+            <h2 id="join-input-title">2 · Restore from SCL</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">.zip · .sclc · folder</span>
+          </div>
+          <div id="dropJoin" class="dropzone" role="button" tabindex="0"
+               aria-describedby="dropJoinHint" aria-label="Choose a bundle ZIP or .sclc file">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+            <span class="drop-glyph" aria-hidden="true">.sclc</span>
+            <p class="drop-title">Drop a bundle or .sclc</p>
+            <p class="drop-hint" id="dropJoinHint">or <span class="linkish">choose a bundle ZIP / .sclc file</span></p>
+          </div>
+          <input type="file" id="fileJoin" class="visually-hidden" accept=".zip,.sclc,application/zip,application/octet-stream">
+          <div id="joinFileRow" class="file-row" hidden>
+            <div class="file-meta">
+              <span class="file-name" id="joinFileName">scl-bundle.zip</span>
+              <span class="file-size" id="joinFileSize">—</span>
+            </div>
+            <button type="button" id="joinClearBtn" class="text-btn">Remove</button>
+          </div>
+          <div class="scl-folder-row">
+            <button type="button" class="btn-line" id="btnDir">Choose extracted bundle folder</button>
+            <input type="file" id="dirJoin" class="visually-hidden" webkitdirectory multiple>
+            <span class="hint" id="dirHint">A folder with <code>project.scl</code>, <code>state/</code>, <code>assets/</code> and <code>manifest.json</code>.</span>
+          </div>
+          <p class="input-error" id="joinError" role="alert" hidden></p>
+        </section>
+
+        <section class="options-panel" aria-labelledby="join-options-title">
+          <div class="panel-head">
+            <h2 id="join-options-title">Restore as</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">.sb3 · project.json</span>
+          </div>
+          <div class="opt-list">
+            <div class="opt">
+              <input type="radio" name="joinFormat" id="joinSb3" value="sb3" checked>
+              <label for="joinSb3">Scratch project <code>.sb3</code></label>
+              <p class="opt-note">A complete archive with <code>project.json</code> and every original media/extras entry.</p>
+            </div>
+            <div class="opt">
+              <input type="radio" name="joinFormat" id="joinJson" value="json">
+              <label for="joinJson"><code>project.json</code> only</label>
+              <p class="opt-note">Canonical JSON only, without the media archive.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="report" id="joinReport" hidden>
+          <div id="verifyJoin"></div>
+          <div class="stats-grid" id="joinStats"></div>
+          <div class="scl-downloads">
+            <a class="btn-line is-primary" id="dlJoined" href="#" download>Download restored project</a>
+          </div>
+        </section>
+      </section>
+
+      <section class="scl-tab-panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+        <section class="report scl-about">
+          <div class="panel-head">
+            <h2>Why the round trip is lossless</h2>
+            <span class="head-rule" aria-hidden="true"></span>
+            <span class="panel-meta">scl/1 · sclc/1</span>
+          </div>
+          <p>
+            Conversion, verification, ZIP handling and SHA-256 all run inside your
+            browser. The restored <code>project.json</code> is compared as canonical
+            JSON — the same keys, values and array order, ignoring only object key order.
+            If a target cannot be represented as a tree, the encoder automatically
+            falls back to an explicit <code>@ledger</code> form and verifies it again
+            before returning the result.
+          </p>
+          <div class="scl-about-table">
+            <div class="scl-about-row"><span>Standard blocks</span><span>High-level control flow such as <code>when_flag_clicked</code>, <code>if … else</code>, <code>repeat (…)</code>.</span></div>
+            <div class="scl-about-row"><span>Extensions &amp; unknown opcodes</span><span>No definition table required: <code>@op "opcode"</code> with <code>@input</code>, <code>@field</code>, <code>@mut</code> and <code>@extra</code>.</span></div>
+            <div class="scl-about-row"><span>Unusual graphs</span><span>Shared references or cycles fall back to <code>@ledger</code> automatically.</span></div>
+            <div class="scl-about-row"><span>Scratch 2.0 migrations</span><span>Non-standard SUBSTACK flags and array entries are kept as <code>@subflag</code>, <code>@subshadow</code> and <code>@opaque</code>.</span></div>
+            <div class="scl-about-row"><span>Self-verification</span><span>Every encode is decoded again and compared against the original <code>blocks</code> before output.</span></div>
+            <div class="scl-about-row"><span>Stored data</span><span><code>state/targets.json</code>, <code>variables.json</code>, <code>lists.json</code> and <code>monitors.json</code> keep values including cloud-variable flags.</span></div>
+            <div class="scl-about-row"><span>Assets</span><span><code>assets/assets.json</code> plus decoded <code>.svg/.png/.wav</code> files; special data URIs are kept verbatim.</span></div>
+            <div class="scl-about-row"><span>Integrity</span><span><code>manifest.json</code> stores SHA-256 for every bundle file. Tampering is detected before restore.</span></div>
+          </div>
+          <h3 class="scl-about-heading">SCL example</h3>
+<pre class="scl-doc-example">@chain s1 @pos(30, 30) @top {
+  when_flag_clicked @id(s1) @pos(30, 30) @top
+  set [score @id("vScore")] to ("0") @id(s2)
+  repeat (10) @id(s3)
+    {
+      change [score @id("vScore")] by (1) @id(s4)
+      if (gt (@in(1, [12,"score","vScore"])) (5) @id(s6)) @id(s5)
+        { broadcast (@in(1, [11,"go","bc1"])) @id(s7) }
+      else
+        { say ("still here") @id(s9) }
+    }
+}
+@chain e1c {
+  @op "vendor_superBlock" @id(e1c) @mut({...}) @extra({...})
+    { move (3) steps @id(e1d) }
+}</pre>
+        </section>
+      </section>
+    </div>
+
+    <aside class="analyzer-side" aria-label="Conversion summary">
+      <section class="readout" aria-labelledby="readout-title">
+        <div class="readout-head">
+          <h2 id="readout-title">SCL Converter</h2>
+          <span class="tag" id="badgeFormat">scl/1</span>
+        </div>
+
+        <div class="size-pair">
+          <div class="size-row"><span class="label" id="fileLabel">input</span><span class="value" id="fileValue">—</span></div>
+          <div class="size-row"><span class="label" id="outLabel">output</span><span class="value" id="outValue">—</span></div>
+          <div class="size-row"><span class="label">ratio</span><span class="value" id="ratioValue">—</span></div>
+          <div class="size-row"><span class="label">format</span><span class="value" id="formatValue">sclc/1</span></div>
+        </div>
+
+        <div class="size-pair data-compare" id="dataCompare" hidden>
+          <div class="size-row"><span class="label" id="jsonLabel">project.json</span><span class="value" id="jsonValue">—</span></div>
+          <div class="size-row"><span class="label" id="dataLabel">compressed data</span><span class="value" id="dataValue">—</span></div>
+          <div class="size-row"><span class="label" id="dataRatioLabel">data ratio</span><span class="value" id="dataRatioValue">—</span></div>
+        </div>
+
+        <div class="stat-pair">
+          <div class="stat-line"><span class="label">targets</span><span class="value" id="targetValue">—</span></div>
+          <div class="stat-line"><span class="label">blocks</span><span class="value" id="blockValue">—</span></div>
+          <div class="stat-line"><span class="label">assets</span><span class="value" id="assetValue">—</span></div>
+          <div class="stat-line"><span class="label">extensions</span><span class="value" id="extValue">—</span></div>
+        </div>
+
+        <div class="status-row">
+          <span class="label">status</span>
+          <span class="status-value" id="statusValue">—</span>
+          <span class="tag" id="statusTag" hidden></span>
+        </div>
+
+        <p class="limit-note" id="statusNote">Choose a project to convert it to SCL, or restore an SCL bundle.</p>
+        <p class="run-message" id="phaseLabel" aria-live="polite">Ready</p>
+
+        <div class="readout-actions">
+          <a class="btn-primary scl-side-download" id="sideDownload" href="#" download hidden>Download</a>
+        </div>
+
+        <div class="readout-foot">
+          <span>Engine: SCL/1 client runtime</span>
+          <span id="engineVersion">v1.0</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <a class="lang-link" href="ja/" hreflang="ja" lang="ja">日本語</a>
+    <p class="footer-links">
+      <a class="footer-feedback" href="https://scratch.mit.edu/projects/1395313805/" rel="noopener" title="Comments and feedback on Scratch">Feedback ↗</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://github.com/PixelNest256/sb3-tools" rel="noopener">GitHub repository ↗</a>
+      <span aria-hidden="true">/</span>
+      <span>MIT License</span>
+    </p>
+  </footer>
+</div></div>
+
+<script src="../scratch-remote.js"></script>
+<script src="jszip.min.js"></script>
+<script src="lib/canonical.js"></script>
+<script src="lib/lexer.js"></script>
+<script src="lib/spec.js"></script>
+<script src="lib/scl.js"></script>
+<script src="lib/bundle.js"></script>
+<script src="lib/zip.js"></script>
+<script src="lib/compact.js"></script>
+<script src="lib/sample.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

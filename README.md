@@ -25,6 +25,8 @@
 | **Watermark Checker** | Reads watermark metadata from SVG costumes in a local project or a public Scratch project. | [Open](https://pixelnest256.github.io/sb3-tools/watermark/) |
 | **Text Converter** | Converts a local `.sb3` or a public Scratch project into one Markdown document (Leopard JavaScript plus asset/variable inventories) for an LLM to read. | [Open](https://pixelnest256.github.io/sb3-tools/text/) |
 | **Asset Downloader** | Collects every costume, backdrop, and sound from a local `.sb3` or a public Scratch project (ID/URL) into one ZIP, named as shown in the editor and optionally grouped by sprite. | [Open](https://pixelnest256.github.io/sb3-tools/assets/) |
+| **Script Image Exporter** | Exports every script in a local `.sb3` or public Scratch project as Scratch-style block images (SVG/PNG/JPEG) in a ZIP. | [Open](https://pixelnest256.github.io/sb3-tools/scripts/) |
+| **SCL Converter** | Converts a local `.sb3` / `project.json` or public Scratch project to readable SCL (`scl-bundle/1`) or compact `sclc/1`, and restores it losslessly with canonical JSON, SHA-256 and structure verification. | [Open](https://pixelnest256.github.io/sb3-tools/scl/) |
 
 Every tool has English and Japanese pages; Japanese pages are under `/ja/`. The site is static and requires no build step to run.
 
@@ -95,6 +97,8 @@ docs/                   Static website and browser tools
 ├── watermark/          Watermark Checker
 ├── text/               Text Converter (docs/text/vendor holds the sb-edit bundle)
 ├── assets/             Asset Downloader
+├── scripts/            Script Image Exporter
+├── scl/                SCL Converter (docs/scl/lib holds the SCL/1 client runtime)
 └── watermark.js        Shared watermark encoder/decoder
 build/
 ├── media/              Codec build script and dependencies
